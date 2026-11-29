@@ -523,6 +523,9 @@ export const id: Messages = {
     safePayDue: 'Safe-Pay jatuh tempo',
     net: 'Selisih',
     spendingBar: 'Pengeluaran per hari',
+    dailyAllowance: 'Maks <amount/> per hari',
+    dailyAllowanceDays_one: '{{count}} hari tersisa',
+    dailyAllowanceDays_other: '{{count}} hari tersisa',
   },
   reports: {
     byCategory: 'Pengeluaran per kategori',

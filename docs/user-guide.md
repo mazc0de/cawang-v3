@@ -237,6 +237,9 @@ Ringkasan dalam satu layar:
 
 - **Total Saldo, Saldo Tersedia, Dana Terkunci**: tombol mata di sebelah *Total Saldo* menyembunyikan
   ketiganya.
+- **Maks per hari**: di bawah Saldo Tersedia, yaitu Saldo Tersedia dibagi sisa hari Cycle (hari ini
+  ikut dihitung), dibulatkan ke bawah. Ini batas belanja harian supaya saldo cukup sampai gajian.
+  Bila Saldo Tersedia nol atau minus, angkanya Rp 0.
 - **Hari ini**: pemasukan, pengeluaran, dan transaksi hari ini.
 - **Cycle ini**: pemasukan dan pengeluaran Cycle berjalan, hari ke berapa, hitung mundur ke Cycle
   berikutnya, dan selisihnya.

@@ -523,6 +523,9 @@ export const en = {
     safePayDue: 'Safe-Pay due',
     net: 'Net',
     spendingBar: 'Spending per day',
+    dailyAllowance: 'Up to <amount/> a day',
+    dailyAllowanceDays_one: '{{count}} day left',
+    dailyAllowanceDays_other: '{{count}} days left',
   },
   reports: {
     byCategory: 'Expense by category',

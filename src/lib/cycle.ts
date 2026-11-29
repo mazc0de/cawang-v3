@@ -41,3 +41,13 @@ export function shiftCycle(cycle: Cycle, startDay: number, delta: number): Cycle
 export function daysUntilNextCycle(today: IsoDate, startDay: number): number {
   return diffInDays(addDays(cycleContaining(today, startDay).end, 1), today)
 }
+
+/**
+ * How much can be spent each day so Available Balance lasts until the next payday: the balance
+ * spread over the days left in the Cycle, today included. Rounded down so the days never overrun
+ * the balance; a balance at or below zero leaves nothing per day.
+ */
+export function dailyAllowance(available: number, daysLeft: number): number {
+  if (available <= 0 || daysLeft <= 0) return 0
+  return Math.floor(available / daysLeft)
+}

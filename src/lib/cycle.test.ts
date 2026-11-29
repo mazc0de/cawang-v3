@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cycleContaining, cycleStartInMonth, daysUntilNextCycle, shiftCycle } from './cycle'
+import { cycleContaining, cycleStartInMonth, dailyAllowance, daysUntilNextCycle, shiftCycle } from './cycle'
 
 describe('cycleStartInMonth', () => {
   it('uses the start day when the month has it', () => {
@@ -66,5 +66,21 @@ describe('daysUntilNextCycle', () => {
     expect(daysUntilNextCycle('2026-11-24', 25)).toBe(1)
     expect(daysUntilNextCycle('2026-11-25', 25)).toBe(30)
     expect(daysUntilNextCycle('2026-12-31', 1)).toBe(1)
+  })
+})
+
+describe('dailyAllowance', () => {
+  it('spreads the balance over the days left, today included', () => {
+    expect(dailyAllowance(1_500_000, 5)).toBe(300_000)
+    expect(dailyAllowance(450_000, 1)).toBe(450_000)
+  })
+
+  it('rounds down so the days never overrun the balance', () => {
+    expect(dailyAllowance(1_000_000, 3)).toBe(333_333)
+  })
+
+  it('leaves nothing per day when the balance is gone', () => {
+    expect(dailyAllowance(0, 10)).toBe(0)
+    expect(dailyAllowance(-250_000, 10)).toBe(0)
   })
 })
