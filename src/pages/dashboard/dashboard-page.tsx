@@ -1,5 +1,5 @@
 import { Lock, Plus } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { AmountToggle } from '@/components/amount-toggle'
 import { Money } from '@/components/money'
@@ -19,7 +19,7 @@ import { useSafePays } from '@/features/safe-pay/queries'
 import { useLookups } from '@/features/transactions/lookups'
 import { TransactionRow } from '@/features/transactions/transaction-row'
 import { currentLanguage } from '@/i18n'
-import { daysUntilNextCycle } from '@/lib/cycle'
+import { dailyAllowance, daysUntilNextCycle } from '@/lib/cycle'
 import type { Transaction } from '@/lib/database'
 import { diffInDays, zonedParts } from '@/lib/dates'
 import { formatCycleRange } from '@/lib/format'
@@ -79,11 +79,13 @@ export function DashboardPage() {
     { total: 0, locked: 0 },
   )
 
+  const available = balance.total - balance.locked
   const cycleRows = cycleTransactions.data ?? []
   const todayRows = cycleRows.filter((row) => zonedParts(row.occurred_at, timezone).date === today).reverse()
   const todayTotals = totalsOf(todayRows)
   const cycleTotals = totalsOf(cycleRows)
   const daysLeft = daysUntilNextCycle(today, startDay)
+  const perDay = dailyAllowance(available, daysLeft)
   const cycleLength = diffInDays(cycle.end, cycle.start) + 1
   const dayNumber = diffInDays(today, cycle.start) + 1
   const atRisk = (budgets.data ?? []).filter((row) => row.status !== 'safe')
@@ -123,11 +125,30 @@ export function DashboardPage() {
           {accounts.isPending ? (
             <Skeleton className="mt-2 h-11 w-56" />
           ) : (
-            <Money
-              amount={balance.total - balance.locked}
-              privacyKey="summary"
-              className="mt-1 block text-[38px] leading-[44px] font-extrabold tracking-tight lg:text-[44px] lg:leading-[52px]"
-            />
+            <>
+              <Money
+                amount={available}
+                privacyKey="summary"
+                className="mt-1 block text-[38px] leading-[44px] font-extrabold tracking-tight lg:text-[44px] lg:leading-[52px]"
+              />
+              {/* Available Balance spread over the days left until payday, today included. */}
+              <p className="mt-1 text-[13px] text-muted-foreground">
+                <Trans
+                  i18nKey="dashboard.dailyAllowance"
+                  components={{
+                    amount: (
+                      <Money
+                        amount={perDay}
+                        privacyKey="summary"
+                        tone={perDay === 0 ? 'expense' : 'default'}
+                        className={perDay === 0 ? 'font-bold' : 'font-bold text-foreground'}
+                      />
+                    ),
+                  }}
+                />{' '}
+                · {t('dashboard.dailyAllowanceDays', { count: daysLeft })}
+              </p>
+            </>
           )}
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2.5 lg:mt-0 lg:w-[420px] lg:shrink-0">
