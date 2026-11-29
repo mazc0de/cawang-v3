@@ -1,5 +1,5 @@
 import { format } from 'date-fns'
-import { CalendarDays, ChevronLeft, ChevronRight, Plus, Search, Table2 } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, Keyboard, Plus, Search, Table2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
@@ -17,6 +17,7 @@ import { useAccounts } from '@/features/accounts/queries'
 import { useCategories } from '@/features/categories/queries'
 import { useCurrentProfile } from '@/features/profile/queries'
 import { BulkEntryDialog } from '@/features/transactions/bulk-entry-dialog'
+import { QuickEntryDialog } from '@/features/transactions/quick-entry-dialog'
 import { useLookups } from '@/features/transactions/lookups'
 import { TransactionRow } from '@/features/transactions/transaction-row'
 import { fetchTransaction, useDayTransactions, useTransactionSearch } from '@/features/transactions/queries'
@@ -66,6 +67,7 @@ export function TransactionsPage() {
   const [searchAllDates, setSearchAllDates] = useState(false)
   const [editing, setEditing] = useState<{ open: boolean; transaction: Transaction | null }>({ open: false, transaction: null })
   const [bulkOpen, setBulkOpen] = useState(false)
+  const [quickOpen, setQuickOpen] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
 
   const { data: accountList = [] } = useAccounts()
@@ -148,6 +150,10 @@ export function TransactionsPage() {
         title={t('nav.transactions')}
         actions={
           <>
+            <Button variant="outline" onClick={() => setQuickOpen(true)} aria-label={t('quickEntry.title')}>
+              <Keyboard />
+              <span className="hidden sm:inline">{t('quickEntry.title')}</span>
+            </Button>
             <Button variant="outline" onClick={() => setBulkOpen(true)} aria-label={t('bulk.title')}>
               <Table2 />
               <span className="hidden sm:inline">{t('bulk.title')}</span>
@@ -299,6 +305,7 @@ export function TransactionsPage() {
         defaultDate={date}
       />
       <BulkEntryDialog open={bulkOpen} onOpenChange={setBulkOpen} defaultDate={date} />
+      <QuickEntryDialog open={quickOpen} onOpenChange={setQuickOpen} defaultDate={date} />
     </>
   )
 }

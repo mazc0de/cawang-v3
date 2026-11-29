@@ -148,6 +148,32 @@ Klik **Bulk Entry** di halaman Transaksi.
 - Baris yang salah ditandai merah. Semua baris disimpan sekaligus; kalau satu gagal, tidak ada yang
   tersimpan.
 
+### Ketik Cepat (tulis transaksi seperti catatan)
+
+Klik **Ketik Cepat** di halaman Transaksi, lalu ketik satu transaksi per baris:
+
+```
+kopi susu 25rb #makan
+bensin 50rb #transport @gopay kemarin
+gaji +8jt #gaji @bca 25/11
+```
+
+| Bagian | Contoh | Kalau tidak ditulis |
+| --- | --- | --- |
+| Nominal (wajib) | `25000`, `25.000`, `25rb`, `25k`, `1,5jt`, `Rp 25.000`; awalan `+` = Pemasukan | — |
+| Kategori | `#makan` (awal nama sudah cukup) | Kata yang sama dengan nama kategori, misalnya `gaji 8jt` → Gaji |
+| Akun | `@bca`, `@gopay` | Akun pertama |
+| Tanggal | `hari ini`, `kemarin`, `kemarin lusa`, `tgl 25`, `25/11`, `25/11/2026`, `25 nov` | Tanggal yang sedang dibuka |
+| Nama | kata-kata lainnya | — |
+
+- Urutan kata bebas. Jenis transaksi (Pemasukan/Pengeluaran) mengikuti kategori.
+- Tanggal tanpa tahun tidak pernah jatuh di masa depan: `25/12` yang diketik bulan November berarti
+  Desember tahun lalu.
+- Klik **Periksa** (atau Ctrl + Enter). Setiap baris tampil sebagai kartu berisi nama, nominal,
+  tanggal, kategori, dan akun yang bisa diubah; yang belum lengkap atau tidak dikenali ditandai merah.
+- **Simpan** menyimpan semuanya sekaligus, seperti Bulk Entry. **Ubah teks** kembali ke teks semula.
+- Transfer belum bisa lewat Ketik Cepat; pakai form transaksi atau Bulk Entry.
+
 ## 7. Safe-Pay
 
 Safe-Pay mengunci uang untuk tagihan yang belum dibayar (kos, tiket, cicilan). Uangnya tetap di akun,
