@@ -72,7 +72,7 @@ pages  ──►  features  ──►  components  ──►  lib
 | --- | --- |
 | `accounts` | Query akun dan saldo, form akun, ikon tipe akun, daftar Saldo Tersedia |
 | `categories` | Query kategori, form kategori (ikon + warna), tile kategori |
-| `transactions` | Query transaksi (per hari, pencarian, simpan, hapus, bulk), dialog form, kalkulator, picker akun/kategori, baris transaksi, Bulk Entry |
+| `transactions` | Query transaksi (per hari, pencarian, simpan, hapus, bulk), dialog form, kalkulator, picker akun/kategori, baris transaksi, Bulk Entry, Ketik Cepat (parser di `lib/quick-entry.ts`) |
 | `safe-pay` | Query Safe-Pay, form, dialog Settle |
 | `recurring` | Query template dan occurrence, penghitung occurrence pending, form template, dialog Confirm, daftar pending |
 | `budgets` | Query budget dan progres per Cycle, plan bar, ringkasan Cycle, pill status |
