@@ -51,11 +51,14 @@ export function TransactionRow({
   const account = lookups.accounts.get(transaction.account_id)
   const time = zonedParts(transaction.occurred_at, timezone).time
   const isTransfer = transaction.type === 'transfer'
-  const title = recordTitle(transaction, lookups)
+  const category = recordTitle(transaction, lookups)
+  const name = transaction.parent_transaction_id ? t('transactions.adminFeeOfTransfer') : transaction.note?.trim()
+  // The note names the record; without one the Category (or "BCA → GoPay") takes the headline.
+  const title = name || category
   const details = [
+    name ? category : null,
     isTransfer ? t('transactionTypes.transfer') : account?.name,
     time,
-    transaction.parent_transaction_id ? t('transactions.adminFeeOfTransfer') : transaction.note,
   ].filter(Boolean)
 
   return (
