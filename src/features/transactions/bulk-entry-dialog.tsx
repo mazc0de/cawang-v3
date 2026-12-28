@@ -80,7 +80,7 @@ export function BulkEntryDialog({ open, onOpenChange, defaultDate }: BulkEntryDi
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[94svh] overflow-y-auto sm:max-w-[1120px] sm:p-6">
         <DialogHeader>
-          <DialogTitle className="text-lg">{t('bulk.title')}</DialogTitle>
+          <DialogTitle>{t('bulk.title')}</DialogTitle>
           <DialogDescription>{t('bulk.description')}</DialogDescription>
         </DialogHeader>
         {open && !accounts.isPending && <BulkEntryTable defaultDate={defaultDate} onDone={() => onOpenChange(false)} />}

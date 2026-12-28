@@ -23,7 +23,7 @@ export function PlanBar({ limit, spent, pending, status, className }: PlanBarPro
   const spentRatio = limit > 0 ? Math.min(spent / limit, 1) : spent > 0 ? 1 : 0
   const pendingRatio = limit > 0 ? Math.min(pending / limit, 1 - spentRatio) : 0
   return (
-    <div className={cn('h-2.5 overflow-hidden rounded-full bg-muted', className)} role="presentation">
+    <div className={cn('h-4 overflow-hidden rounded-[4px] bg-muted', className)} role="presentation">
       <svg className="block h-full w-full" aria-hidden="true">
         <defs>
           <pattern id={patternId} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">

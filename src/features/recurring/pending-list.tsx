@@ -11,6 +11,7 @@ import type { RecurringTemplate } from '@/lib/database'
 import { diffInDays, todayIn } from '@/lib/dates'
 import { errorMessage } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { ConfirmOccurrenceDialog } from './confirm-occurrence-dialog'
 import { type PendingOccurrence, useSkipOccurrence } from './queries'
 
@@ -18,8 +19,8 @@ export function templateTitle(template: RecurringTemplate, lookups: Lookups): st
   return template.note || recordTitle(template, lookups)
 }
 
-/** Occurrences waiting for Confirm or Skip, each with both actions on its row. */
-export function PendingOccurrenceList({ occurrences }: { occurrences: PendingOccurrence[] }) {
+/** Occurrences waiting for Confirm or Skip, each with both actions on its row; `stacked` puts them under it in a narrow column. */
+export function PendingOccurrenceList({ occurrences, stacked = false }: { occurrences: PendingOccurrence[]; stacked?: boolean }) {
   const { t } = useTranslation()
   const profile = useCurrentProfile()
   const today = todayIn(profile.timezone)
@@ -29,22 +30,22 @@ export function PendingOccurrenceList({ occurrences }: { occurrences: PendingOcc
 
   return (
     <>
-      <ul>
+      <ul className="-mx-2 border-b">
         {occurrences.map((occurrence) => {
           const { template } = occurrence
           const late = diffInDays(today, occurrence.dueDate)
           return (
-            <li key={`${template.id}-${occurrence.period}`} className="flex flex-wrap items-center gap-3 px-4 py-3 sm:flex-nowrap sm:px-5">
+            <li key={`${template.id}-${occurrence.period}`} className={cn('list-row flex-wrap', !stacked && 'sm:flex-nowrap')}>
               <RecordTile type={template.type} categoryId={template.category_id} lookups={lookups} />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-medium">{templateTitle(template, lookups)}</p>
-                <p className="truncate text-[13px] text-muted-foreground">
+                <p className="truncate text-[15px] font-semibold">{templateTitle(template, lookups)}</p>
+                <p className="text-[13px] text-muted-foreground">
                   {t('recurring.dueOn', { date: formatDate(occurrence.dueDate, currentLanguage()) })}
-                  {late > 0 && <span className="text-expense"> · {t('recurring.daysLate', { count: late })}</span>}
+                  {late > 0 && <span className="text-expense">, {t('recurring.daysLate', { count: late })}</span>}
                 </p>
               </div>
-              <Money amount={template.amount} tone={template.type} signed className="text-[15px] font-medium" />
-              <div className="flex w-full justify-end gap-1 sm:w-auto">
+              <Money amount={template.amount} tone={template.type} signed className="figure text-lg" />
+              <div className={cn('flex w-full justify-end gap-1', !stacked && 'sm:w-auto')}>
                 <Button
                   size="sm"
                   variant="ghost"
@@ -62,7 +63,7 @@ export function PendingOccurrenceList({ occurrences }: { occurrences: PendingOcc
                 >
                   {t('recurring.skip')}
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => setConfirming(occurrence)}>
+                <Button size="sm" variant="secondary" onClick={() => setConfirming(occurrence)}>
                   {t('recurring.confirm')}
                 </Button>
               </div>

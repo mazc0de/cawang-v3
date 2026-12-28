@@ -85,7 +85,7 @@ export function ExportDialog({ cycle, timezone }: { cycle: Cycle; timezone: stri
       </DialogTrigger>
       <DialogContent className="sm:max-w-md sm:p-6">
         <DialogHeader>
-          <DialogTitle className="text-lg">{t('export.title')}</DialogTitle>
+          <DialogTitle>{t('export.title')}</DialogTitle>
           <DialogDescription>{t('export.description')}</DialogDescription>
         </DialogHeader>
         <FieldGroup>

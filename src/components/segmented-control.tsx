@@ -17,7 +17,7 @@ interface SegmentedControlProps<T extends string> {
 
 export function SegmentedControl<T extends string>({ value, onChange, options, label, className }: SegmentedControlProps<T>) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn('inline-flex flex-wrap gap-1 rounded-xl bg-muted p-1', className)}>
+    <div role="radiogroup" aria-label={label} className={cn('inline-flex flex-wrap gap-1', className)}>
       {options.map((option) => {
         const selected = option.value === value
         return (
@@ -28,8 +28,8 @@ export function SegmentedControl<T extends string>({ value, onChange, options, l
             aria-checked={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              'inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-lg px-3 text-sm whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-              selected ? 'bg-card font-medium text-foreground' : 'text-muted-foreground hover:text-foreground',
+              'inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+              selected ? 'bg-foreground text-background' : 'bg-muted text-muted-foreground hover:text-foreground',
             )}
           >
             {option.icon && <option.icon className="size-4" strokeWidth={1.75} />}

@@ -19,8 +19,8 @@ export function CycleDayPicker({ value, onChange }: { value: number; onChange: (
             aria-label={t('cycle.dayLabel', { day })}
             onClick={() => onChange(day)}
             className={cn(
-              'num h-11 rounded-lg text-[15px] transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-              selected ? 'bg-primary font-semibold text-primary-foreground' : 'bg-muted hover:bg-accent hover:text-foreground',
+              'figure h-11 rounded-lg text-lg transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+              selected ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-accent hover:text-foreground',
             )}
           >
             {day}

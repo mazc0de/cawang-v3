@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Money } from '@/components/money'
 import { PageHeader } from '@/components/page-header'
+import { Stat } from '@/components/section'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CycleNavigator } from '@/features/cycle/cycle-navigator'
 import { useCurrentCycle, useCycleTransactions } from '@/features/cycle/use-cycle'
@@ -61,38 +62,31 @@ export function CalendarPage() {
         <CycleNavigator cycle={cycle} offset={offset} onOffsetChange={setOffset} />
       </div>
 
-      <section className="mt-4 grid overflow-hidden rounded-(--radius-card) border bg-card sm:grid-cols-3" aria-label={t('calendar.cycleTotals')}>
-        {[
-          { label: t('transactionTypes.income'), amount: cycleIncome, tone: cycleIncome ? ('income' as const) : ('muted' as const) },
-          { label: t('transactionTypes.expense'), amount: cycleExpense, tone: cycleExpense ? ('expense' as const) : ('muted' as const) },
-          { label: t('calendar.net'), amount: net, tone: 'default' as const },
-        ].map((item, index) => (
-          <div
-            key={item.label}
-            className={cn(
-              'flex items-baseline justify-between gap-3 px-4 py-3 sm:block sm:p-5',
-              index > 0 && 'border-t sm:border-t-0 sm:border-l',
-            )}
-          >
-            <p className="text-sm text-muted-foreground">{item.label}</p>
-            <Money amount={item.amount} tone={item.tone} className="text-lg font-semibold sm:mt-1 sm:block sm:text-2xl" />
-          </div>
-        ))}
+      <section className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3" aria-label={t('calendar.cycleTotals')}>
+        <Stat label={t('transactionTypes.income')}>
+          <Money amount={cycleIncome} tone={cycleIncome ? 'income' : 'muted'} />
+        </Stat>
+        <Stat label={t('transactionTypes.expense')}>
+          <Money amount={cycleExpense} tone={cycleExpense ? 'expense' : 'muted'} />
+        </Stat>
+        <Stat label={t('calendar.net')} className="col-span-2 sm:col-span-1">
+          <Money amount={net} />
+        </Stat>
       </section>
 
-      <section className="mt-4 overflow-hidden rounded-(--radius-card) border bg-card" aria-label={t('nav.calendar')}>
-        <div className="grid grid-cols-7 border-b text-center text-xs text-muted-foreground">
+      <section className="mt-8" aria-label={t('nav.calendar')}>
+        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
           {weekdays.map((name) => (
-            <div key={name} className="py-2.5">
+            <div key={name} className="pb-1 pl-1.5 text-[13px] font-semibold text-muted-foreground sm:pl-2.5">
               {name}
             </div>
           ))}
         </div>
-        <ol className="grid grid-cols-7">
+        <ol className="grid grid-cols-7 gap-1 sm:gap-1.5">
           {Array.from({ length: leading }, (_, index) => (
-            <li key={`blank-${index}`} aria-hidden="true" className="min-h-20 border-r border-b bg-muted/40 sm:min-h-24" />
+            <li key={`blank-${index}`} aria-hidden="true" />
           ))}
-          {days.map((date, index) => {
+          {days.map((date) => {
             const { day } = parseIsoDate(date)
             const totalsForDay = totals.get(date)
             const isFuture = date > current.today
@@ -105,8 +99,7 @@ export function CalendarPage() {
               <>
                 <span
                   className={cn(
-                    'num inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-[13px]',
-                    isToday && 'bg-primary font-semibold text-primary-foreground',
+                    'figure text-xl leading-none sm:text-2xl',
                     isFuture && 'text-muted-foreground',
                   )}
                 >
@@ -117,15 +110,15 @@ export function CalendarPage() {
                   <Skeleton className="mt-2 h-3 w-12" />
                 ) : (
                   totalsForDay && (
-                    <span className="num mt-1 flex w-full min-w-0 flex-col gap-0.5 text-[11px] leading-tight sm:text-xs">
+                    <span className="num mt-auto flex w-full min-w-0 flex-col gap-0.5 text-[11px] leading-tight max-sm:tracking-tight max-sm:[font-stretch:72%] sm:text-[13px]">
                       {totalsForDay.income > 0 && (
-                        <span className="truncate text-income">
+                        <span className="truncate font-semibold text-income">
                           +<span className="sm:hidden">{masked.formatCompact(totalsForDay.income, language)}</span>
                           <Money amount={totalsForDay.income} className="hidden sm:inline" />
                         </span>
                       )}
                       {totalsForDay.expense > 0 && (
-                        <span className="truncate text-expense">
+                        <span className="truncate font-semibold text-expense">
                           −<span className="sm:hidden">{masked.formatCompact(totalsForDay.expense, language)}</span>
                           <Money amount={totalsForDay.expense} className="hidden sm:inline" />
                         </span>
@@ -135,19 +128,22 @@ export function CalendarPage() {
                 )}
               </>
             )
-            const lastInRow = (leading + index) % 7 === 6
-            const cell = cn('flex h-full min-h-20 flex-col items-start overflow-hidden border-b p-1 sm:min-h-24 sm:p-2', !lastInRow && 'border-r')
+            // Today is the lilac day; days to come are only outlined, since nothing has happened on them.
+            const cell = cn(
+              'flex h-full min-h-[4.75rem] flex-col items-start overflow-hidden rounded-lg p-1 pt-1.5 sm:min-h-28 sm:p-2.5',
+              isToday ? 'shell' : isFuture ? 'border' : 'bg-muted',
+            )
             return (
               <li key={date}>
                 {isFuture ? (
-                  <div className={cn(cell, 'bg-muted/20')} aria-label={formatDate(date, language)}>
+                  <div className={cell} aria-label={formatDate(date, language)}>
                     {content}
                   </div>
                 ) : (
                   <Link
                     to={`/transactions?date=${date}`}
                     aria-label={formatDate(date, language)}
-                    className={cn(cell, 'transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted')}
+                    className={cn(cell, 'transition-shadow outline-none hover:ring-2 hover:ring-primary focus-visible:ring-3 focus-visible:ring-ring')}
                   >
                     {content}
                   </Link>

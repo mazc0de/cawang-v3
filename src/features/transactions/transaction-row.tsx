@@ -7,8 +7,7 @@ import { type Lookups, recordTitle } from './lookups'
 import { RecordTile } from './record-tile'
 import { TransactionAmount } from './transaction-dialog'
 
-const rowClass =
-  'flex w-full items-center gap-3 px-4 py-3 text-left transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted sm:px-5'
+const rowClass = 'list-row list-row-link'
 
 function RowAction({
   transaction,
@@ -66,8 +65,8 @@ export function TransactionRow({
       <RowAction transaction={transaction} timezone={timezone} onOpen={onOpen}>
         <RecordTile type={transaction.type} categoryId={transaction.category_id} lookups={lookups} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-medium">{title}</span>
-          <span className="num block truncate text-[13px] text-muted-foreground">{details.join(' · ')}</span>
+          <span className="block truncate text-[15px] font-semibold">{title}</span>
+          <span className="num block truncate text-[13px] text-muted-foreground">{details.join(', ')}</span>
         </span>
         <TransactionAmount transaction={transaction} />
       </RowAction>

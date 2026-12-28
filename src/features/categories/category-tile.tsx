@@ -9,7 +9,7 @@ export function CategoryTile({ icon, color, className }: { icon: string; color: 
   return (
     <span
       aria-hidden="true"
-      className={cn('inline-flex size-10 shrink-0 items-center justify-center rounded-[10px]', categoryColorClass(color), className)}
+      className={cn('inline-flex size-10 shrink-0 items-center justify-center rounded-full', categoryColorClass(color), className)}
     >
       <Icon className="size-[45%]" strokeWidth={1.75} />
     </span>

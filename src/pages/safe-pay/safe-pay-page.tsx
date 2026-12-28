@@ -1,10 +1,11 @@
-import { CircleSlash, MoreHorizontal, Pencil, Plus } from 'lucide-react'
+import { CircleSlash, Lock, MoreHorizontal, Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Money } from '@/components/money'
 import { PageHeader } from '@/components/page-header'
+import { EmptyNote, Stat } from '@/components/section'
 import { SegmentedControl } from '@/components/segmented-control'
 import { Button } from '@/components/ui/button'
 import {
@@ -76,56 +77,56 @@ export function SafePayPage() {
         }
       />
 
-      <section className="mt-6 grid overflow-hidden rounded-(--radius-card) border bg-card sm:grid-cols-[minmax(0,1.4fr)_minmax(0,2fr)]" aria-label={t('money.lockedFunds')}>
-        <div className="p-5">
-          <p className="text-sm text-muted-foreground">{t('money.lockedFunds')}</p>
-          {safePays.isPending ? (
-            <Skeleton className="mt-2 h-9 w-44" />
-          ) : (
-            <Money amount={locked} privacyKey="summary" tone={locked ? 'locked' : 'muted'} className="mt-1 block text-[32px] leading-10 font-semibold tracking-tight" />
-          )}
-          <p className="mt-1 text-sm text-muted-foreground">
+      <section className="mt-8 grid gap-x-16 gap-y-4 lg:mt-12 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end" aria-label={t('money.lockedFunds')}>
+        <div>
+          <Stat
+            size="lg"
+            label={
+              <>
+                <Lock className="size-3.5" />
+                {t('money.lockedFunds')}
+              </>
+            }
+          >
+            {safePays.isPending ? <Skeleton className="h-14 w-56" /> : <Money amount={locked} privacyKey="summary" tone={locked ? 'locked' : 'muted'} />}
+          </Stat>
+          <p className="mt-1 text-[15px]">
             {t('safePay.pendingCount', { count: pending.length })}
-            {overdue > 0 && <span className="text-expense"> · {t('safePay.overdueCount', { count: overdue })}</span>}
+            {overdue > 0 && <span className="text-expense">, {t('safePay.overdueCount', { count: overdue })}</span>}
           </p>
         </div>
-        <p className="border-t p-5 text-sm text-muted-foreground sm:border-t-0 sm:border-l">{t('safePay.explainer')}</p>
+        <p className="max-w-[56ch] text-[15px] text-muted-foreground">{t('safePay.explainer')}</p>
       </section>
 
-      <section className="mt-6 overflow-hidden rounded-(--radius-card) border bg-card" aria-label={t('nav.safePay')}>
-        <div className="px-4 pt-4 pb-2 sm:px-5">
-          <SegmentedControl<SafePayStatus>
-            label={t('safePay.status')}
-            value={tab}
-            onChange={setTab}
-            className="w-full flex-nowrap overflow-x-auto sm:w-auto"
-            options={[
-              { value: 'pending', label: `${t('safePay.pending')} ${pending.length}` },
-              { value: 'settled', label: `${t('safePay.settledTab')} ${settled.length}` },
-              { value: 'cancelled', label: `${t('safePay.cancelledTab')} ${byStatus('cancelled').length}` },
-            ]}
-          />
-        </div>
+      <section className="mt-10" aria-label={t('nav.safePay')}>
+        <SegmentedControl<SafePayStatus>
+          label={t('safePay.status')}
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'pending', label: `${t('safePay.pending')} ${pending.length}` },
+            { value: 'settled', label: `${t('safePay.settledTab')} ${settled.length}` },
+            { value: 'cancelled', label: `${t('safePay.cancelledTab')} ${byStatus('cancelled').length}` },
+          ]}
+        />
 
         {safePays.isPending ? (
-          <div className="flex flex-col gap-2 px-5 pb-5">
+          <div className="mt-4 flex flex-col gap-2">
             {[0, 1, 2].map((index) => (
-              <Skeleton key={index} className="h-14 rounded-xl" />
+              <Skeleton key={index} className="h-14" />
             ))}
           </div>
         ) : safePays.isError ? (
-          <div className="flex items-center justify-between gap-3 px-5 py-6 text-sm">
+          <div className="mt-4 flex items-center justify-between gap-3 text-sm">
             <span>{t('errors.loadFailed')}</span>
             <Button variant="ghost" size="sm" onClick={() => safePays.refetch()}>
               {t('common.retry')}
             </Button>
           </div>
         ) : rows.length === 0 ? (
-          <p className="mx-4 mb-4 rounded-xl border border-dashed px-4 py-5 text-sm text-muted-foreground sm:mx-5">
-            {t(`safePay.empty_${tab}`)}
-          </p>
+          <EmptyNote>{t(`safePay.empty_${tab}`)}</EmptyNote>
         ) : (
-          <ul className="pb-2">
+          <ul className="-mx-2 mt-4 border-b">
             {rows.map((item) => {
               const { title, account, category } = describe(item)
               const isOverdue = item.status === 'pending' && item.due_date !== null && item.due_date < today
@@ -133,14 +134,14 @@ export function SafePayPage() {
               return (
                 <li
                   key={item.id}
-                  className={cn('flex items-center gap-3 px-4 py-3 sm:px-5', isOverdue && 'bg-expense-soft/60')}
+                  className={cn('list-row flex-wrap sm:flex-nowrap', isOverdue && 'bg-expense-soft')}
                 >
                   <RecordTile type="expense" categoryId={item.category_id} lookups={lookups} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-medium">{title}</p>
-                    <p className="truncate text-[13px] text-muted-foreground">
-                      {[item.note ? category : null, account].filter(Boolean).join(' · ')}
-                      {' · '}
+                    <p className="truncate text-[15px] font-semibold">{title}</p>
+                    <p className="text-[13px] text-muted-foreground">
+                      {[item.note ? category : null, account].filter(Boolean).join(', ')}
+                      {', '}
                       {item.status === 'pending' ? (
                         item.due_date ? (
                           <DueLabel dueDate={item.due_date} today={today} />
@@ -161,7 +162,7 @@ export function SafePayPage() {
                   <div className="text-right">
                     {item.status === 'settled' && settlement ? (
                       <>
-                        <Money amount={settlement.amount} tone="expense" signed className="block text-[15px] font-medium" />
+                        <Money amount={settlement.amount} tone="expense" signed className="figure block text-lg" />
                         {settlement.amount !== item.amount && (
                           <span className="num text-xs text-muted-foreground">
                             {t('safePay.lockedWasShort')} <Money amount={item.amount} />
@@ -172,13 +173,13 @@ export function SafePayPage() {
                       <Money
                         amount={item.amount}
                         tone={item.status === 'pending' ? 'locked' : 'muted'}
-                        className={cn('text-[15px] font-medium', item.status === 'cancelled' && 'line-through')}
+                        className={cn('figure text-lg', item.status === 'cancelled' && 'line-through')}
                       />
                     )}
                   </div>
                   {item.status === 'pending' && (
-                    <div className="flex items-center gap-1">
-                      <Button size="sm" variant="outline" onClick={() => setSettling(item)}>
+                    <div className="flex w-full items-center justify-end gap-1 sm:w-auto">
+                      <Button size="sm" variant="secondary" onClick={() => setSettling(item)}>
                         {t('safePay.settle')}
                       </Button>
                       <DropdownMenu>

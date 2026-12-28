@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Money } from '@/components/money'
 import { PageHeader } from '@/components/page-header'
+import { Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -26,52 +27,53 @@ import type { Budget } from '@/lib/database'
 import { shiftCycle } from '@/lib/cycle'
 import { errorMessage } from '@/lib/errors'
 
-function BudgetCard({ row, onEdit, onDelete }: { row: BudgetProgress; onEdit: () => void; onDelete: () => void }) {
+function BudgetRow({ row, onEdit, onDelete }: { row: BudgetProgress; onEdit: () => void; onDelete: () => void }) {
   const { t } = useTranslation()
   const left = row.budget.amount - row.spent
   const name = row.category?.name ?? '—'
   return (
-    <article className="flex flex-col rounded-(--radius-card) border bg-card p-5">
-      <header className="flex items-center gap-3">
-        <CategoryTile icon={row.category?.icon ?? 'tag'} color={row.category?.color ?? 'slate'} />
-        <h3 className="min-w-0 flex-1 truncate text-[15px] font-semibold">{name}</h3>
+    <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-t px-2 py-5 lg:grid-cols-[auto_minmax(0,11rem)_minmax(0,1fr)_10.5rem_auto]">
+      <CategoryTile icon={row.category?.icon ?? 'tag'} color={row.category?.color ?? 'slate'} />
+      <div className="min-w-0">
+        <h3 className="truncate text-base font-semibold">{name}</h3>
         <BudgetStatusPill status={row.status} />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" className="-mr-2 text-muted-foreground" aria-label={t('common.actionsFor', { name })}>
-              <MoreHorizontal />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onSelect={onEdit}>
-              <Pencil />
-              {t('common.edit')}
-            </DropdownMenuItem>
-            <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-              <Trash2 />
-              {t('common.delete')}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </header>
-      <p className="mt-5 text-[13px] text-muted-foreground">{left < 0 ? t('budgets.overBy', { amount: '' }) : t('budgets.left')}</p>
-      <Money amount={Math.abs(left)} tone={left < 0 ? 'expense' : 'default'} className="text-2xl font-semibold tracking-tight" />
-      <PlanBar limit={row.budget.amount} spent={row.spent} pending={row.pending} status={row.status} className="mt-3" />
-      <div className="mt-2 flex items-center justify-between gap-3 text-[13px] text-muted-foreground">
-        <span>
-          {t('budgets.spent')} <Money amount={row.spent} className="text-foreground" />
-        </span>
-        <span>
-          {t('budgets.limit')} <Money amount={row.budget.amount} className="text-foreground" />
-        </span>
       </div>
-      {row.pending > 0 && (
-        <p className="mt-2 inline-flex items-center gap-1.5 text-[13px] text-locked">
-          <PendingSwatch />
-          {t('budgets.pendingSafePay')} <Money amount={row.pending} />
-        </p>
-      )}
-    </article>
+      <div className="col-span-3 row-start-2 lg:col-span-1 lg:row-start-auto">
+        <PlanBar limit={row.budget.amount} spent={row.spent} pending={row.pending} status={row.status} className="h-5" />
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
+          <span>
+            {t('budgets.spent')} <Money amount={row.spent} className="text-foreground" /> {t('budgets.ofLimit')} <Money amount={row.budget.amount} className="text-foreground" />
+          </span>
+          {row.pending > 0 && (
+            <span className="inline-flex items-center gap-1.5 text-locked">
+              <PendingSwatch />
+              {t('budgets.pendingSafePay')} <Money amount={row.pending} />
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="col-span-3 row-start-3 flex items-baseline gap-2 lg:col-span-1 lg:row-start-auto lg:block lg:text-right">
+        <Money amount={Math.abs(left)} tone={left < 0 ? 'expense' : 'default'} className="figure text-[1.75rem] leading-8" />
+        <p className="text-[13px] text-muted-foreground">{left < 0 ? t('budgets.overBy', { amount: '' }) : t('budgets.left')}</p>
+      </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon-sm" className="col-start-3 row-start-1 text-muted-foreground lg:col-start-5" aria-label={t('common.actionsFor', { name })}>
+            <MoreHorizontal />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={onEdit}>
+            <Pencil />
+            {t('common.edit')}
+          </DropdownMenuItem>
+          <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+            <Trash2 />
+            {t('common.delete')}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </li>
   )
 }
 
@@ -109,43 +111,38 @@ export function BudgetsPage() {
       </div>
 
       {progress.isPending ? (
-        <div className="mt-4 grid gap-4">
-          <Skeleton className="h-40 rounded-(--radius-card)" />
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {[0, 1, 2].map((index) => (
-              <Skeleton key={index} className="h-52 rounded-(--radius-card)" />
-            ))}
-          </div>
+        <div className="mt-8 flex flex-col gap-3">
+          <Skeleton className="h-32" />
+          {[0, 1, 2].map((index) => (
+            <Skeleton key={index} className="h-20" />
+          ))}
         </div>
       ) : rows.length === 0 ? (
-        <div className="mt-4 flex flex-col items-start gap-3 rounded-(--radius-card) border border-dashed p-6">
-          <p className="text-[15px] font-medium">{t('budgets.emptyTitle')}</p>
-          <p className="max-w-prose text-sm text-muted-foreground">{t('budgets.emptyBody')}</p>
-          <Button onClick={() => setEditing({ open: true, budget: null })} disabled={unbudgeted.length === 0}>
+        <div className="mt-10 flex max-w-xl flex-col items-start gap-3">
+          <p className="section-title">{t('budgets.emptyTitle')}</p>
+          <p className="text-[15px] text-muted-foreground">{t('budgets.emptyBody')}</p>
+          <Button className="mt-2" onClick={() => setEditing({ open: true, budget: null })} disabled={unbudgeted.length === 0}>
             <Plus />
             {t('budgets.addTitle')}
           </Button>
         </div>
       ) : (
         <>
-          <section className="mt-4 rounded-(--radius-card) border bg-card p-5" aria-label={t('budgets.summary')}>
+          <section className="mt-8" aria-label={t('budgets.summary')}>
             <CycleSummary rows={rows} />
           </section>
-          <section className="mt-6" aria-labelledby="budget-list">
-            <h2 id="budget-list" className="text-base font-semibold">
-              {t('budgets.listHeading', { count: rows.length })}
-            </h2>
-            <div className="mt-3 grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <Section className="mt-12" title={t('budgets.listHeading', { count: rows.length })}>
+            <ul className="-mx-2 mt-3 border-b">
               {rows.map((row) => (
-                <BudgetCard
+                <BudgetRow
                   key={row.budget.id}
                   row={row}
                   onEdit={() => setEditing({ open: true, budget: row.budget })}
                   onDelete={() => setDeleting(row)}
                 />
               ))}
-            </div>
-          </section>
+            </ul>
+          </Section>
         </>
       )}
 

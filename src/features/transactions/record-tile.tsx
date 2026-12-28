@@ -7,7 +7,7 @@ import type { Lookups } from './lookups'
 export function RecordTile({ type, categoryId, lookups }: { type: TransactionType; categoryId: string | null; lookups: Lookups }) {
   if (type === 'transfer') {
     return (
-      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-transfer-soft text-transfer">
+      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-transfer-soft text-transfer">
         <ArrowLeftRight className="size-[45%]" strokeWidth={1.75} />
       </span>
     )

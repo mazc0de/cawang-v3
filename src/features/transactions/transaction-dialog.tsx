@@ -102,7 +102,7 @@ export function TransactionDialog({ open, onOpenChange, transaction, defaultDate
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[94svh] overflow-y-auto sm:max-w-[880px] sm:p-6">
         <DialogHeader>
-          <DialogTitle className="text-lg">{transaction ? t('transactions.editTitle') : t('transactions.addTitle')}</DialogTitle>
+          <DialogTitle>{transaction ? t('transactions.editTitle') : t('transactions.addTitle')}</DialogTitle>
           <DialogDescription className="sr-only">{t('transactions.formDescription')}</DialogDescription>
         </DialogHeader>
         {open && !accounts.isPending && (!isTransfer || !fee.isPending) ? (
@@ -593,5 +593,5 @@ function DeleteTransactionDialog({ transaction, hasAdminFee, open, onOpenChange,
 /** Signed, coloured amount for a Transaction row: income green "+", expense red "−", transfer neutral. */
 export function TransactionAmount({ transaction, className }: { transaction: Transaction; className?: string }) {
   const tone = transaction.type
-  return <Money amount={transaction.amount} tone={tone} signed className={cn('text-[15px] font-medium', className)} />
+  return <Money amount={transaction.amount} tone={tone} signed className={cn('figure text-lg', className)} />
 }

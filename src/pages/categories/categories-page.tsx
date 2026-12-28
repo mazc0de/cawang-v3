@@ -48,23 +48,23 @@ function CategoryList({ type, categories, loading, className, onEdit, onArchive,
   const archived = categories.filter((category) => category.archived_at)
 
   return (
-    <section className={cn('overflow-hidden rounded-(--radius-card) border bg-card', className)} aria-labelledby={`categories-${type}`}>
-      <h2 id={`categories-${type}`} className="px-5 pt-5 pb-2 text-base font-semibold">
-        {t(`transactionTypes.${type}`)} <span className="font-normal text-muted-foreground">({active.length})</span>
+    <section className={cn('min-w-0', className)} aria-labelledby={`categories-${type}`}>
+      <h2 id={`categories-${type}`} className="section-title">
+        {t(`transactionTypes.${type}`)} <span className="text-muted-foreground">{active.length}</span>
       </h2>
       {loading ? (
-        <div className="flex flex-col gap-2 px-5 pb-5">
+        <div className="mt-3 flex flex-col gap-2">
           {[0, 1, 2, 3].map((index) => (
-            <Skeleton key={index} className="h-12 rounded-xl" />
+            <Skeleton key={index} className="h-12" />
           ))}
         </div>
       ) : (
-        <ul className="pb-2">
+        <ul className="-mx-2 mt-3 border-b">
           {active.map((category) => (
-            <li key={category.id} className="flex items-center gap-3 px-5 py-2.5">
+            <li key={category.id} className="list-row">
               <CategoryTile icon={category.icon} color={category.color} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-medium">{category.name}</span>
+                <span className="block truncate text-[15px] font-semibold">{category.name}</span>
                 {category.system_key === 'admin_fee' && (
                   <span className="block text-[13px] text-muted-foreground">{t('categories.adminFeeNote')}</span>
                 )}
@@ -98,12 +98,12 @@ function CategoryList({ type, categories, loading, className, onEdit, onArchive,
             </li>
           ))}
           {active.length === 0 && (
-            <li className="mx-5 mb-3 rounded-xl border border-dashed px-4 py-4 text-sm text-muted-foreground">{t('categories.empty')}</li>
+            <li className="border-t px-2 py-4 text-sm text-muted-foreground">{t('categories.empty')}</li>
           )}
         </ul>
       )}
       {archived.length > 0 && (
-        <div className="border-t px-5 py-3">
+        <div className="py-3">
           <Button
             variant="ghost"
             size="sm"
@@ -223,7 +223,7 @@ export function CategoriesPage() {
         ]}
       />
 
-      <div className="mt-4 grid items-start gap-6 lg:mt-6 lg:grid-cols-2">
+      <div className="mt-6 grid items-start gap-16 lg:mt-12 lg:grid-cols-2">
         {(['expense', 'income'] as const).map((type) => (
           <CategoryList
             key={type}
@@ -238,7 +238,7 @@ export function CategoriesPage() {
       <Dialog open={form.open} onOpenChange={(open) => setForm((current) => ({ ...current, open }))}>
         <DialogContent className="max-h-[94svh] overflow-y-auto sm:max-w-lg sm:p-6">
           <DialogHeader>
-            <DialogTitle className="text-lg">{form.category ? t('categories.editTitle') : t('categories.add')}</DialogTitle>
+            <DialogTitle>{form.category ? t('categories.editTitle') : t('categories.add')}</DialogTitle>
             <DialogDescription className="sr-only">{t('categories.formDescription')}</DialogDescription>
           </DialogHeader>
           {form.open && (

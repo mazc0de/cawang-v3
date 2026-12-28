@@ -45,7 +45,7 @@ export function SafePayDialog({ open, onOpenChange, safePay }: SafePayDialogProp
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[94svh] overflow-y-auto sm:max-w-lg sm:p-6">
         <DialogHeader>
-          <DialogTitle className="text-lg">{safePay ? t('safePay.editTitle') : t('safePay.addTitle')}</DialogTitle>
+          <DialogTitle>{safePay ? t('safePay.editTitle') : t('safePay.addTitle')}</DialogTitle>
           <DialogDescription>{t('safePay.formDescription')}</DialogDescription>
         </DialogHeader>
         {open && !accounts.isPending && <SafePayForm key={safePay?.id ?? 'new'} safePay={safePay} onDone={() => onOpenChange(false)} />}
