@@ -31,7 +31,7 @@ export function Money({ amount, tone = 'default', signed = false, privacyKey, cl
   if (isHidden(privacyKey)) {
     return (
       <span className={cn('num whitespace-nowrap', toneClass[tone], className)} aria-label={t('privacy.hiddenAmount')}>
-        <span className="mr-[0.2em] text-[0.72em] font-medium opacity-70">Rp</span>
+        <span className="mr-[0.2em] text-[max(0.62em,11px)] font-medium">Rp</span>
         <span aria-hidden="true" className="tracking-[0.08em]">
           {MASK}
         </span>
@@ -43,7 +43,7 @@ export function Money({ amount, tone = 'default', signed = false, privacyKey, cl
   return (
     <span className={cn('num whitespace-nowrap', toneClass[tone], className)}>
       {sign}
-      <span className="mr-[0.2em] text-[0.72em] font-medium opacity-70">Rp</span>
+      <span className="mr-[0.2em] text-[max(0.62em,11px)] font-medium">Rp</span>
       {formatThousands(Math.abs(amount))}
     </span>
   )

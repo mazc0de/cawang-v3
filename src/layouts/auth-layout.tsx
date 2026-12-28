@@ -20,7 +20,7 @@ export function AuthLayout() {
           </div>
         </main>
       </div>
-      <aside className="shell hidden items-center justify-center p-10 lg:flex">
+      <aside className="shell hidden items-end p-14 lg:flex xl:p-20">
         <AlwaysShowAmounts>
           <BalanceFragment />
         </AlwaysShowAmounts>

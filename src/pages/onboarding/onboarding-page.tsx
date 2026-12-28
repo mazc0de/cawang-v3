@@ -27,8 +27,8 @@ const STEPS = ['onboarding.stepLanguage', 'onboarding.stepCycle', 'onboarding.st
 function StepHeading({ title, body }: { title: string; body: string }) {
   return (
     <div className="mb-8">
-      <h1 className="text-[26px] leading-8 font-semibold tracking-tight sm:text-[28px] sm:leading-9">{title}</h1>
-      <p className="mt-2 text-[15px] text-muted-foreground">{body}</p>
+      <h1 className="display text-[2.75rem] sm:text-[3.5rem]">{title}</h1>
+      <p className="mt-3 text-base text-muted-foreground">{body}</p>
     </div>
   )
 }
@@ -39,8 +39,8 @@ function Progress({ step }: { step: number }) {
     <ol aria-label={t('onboarding.progress')} className="grid grid-cols-3 gap-2">
       {STEPS.map((label, index) => (
         <li key={label} aria-current={index === step ? 'step' : undefined}>
-          <span className={cn('block h-1 rounded-full', index <= step ? 'bg-primary' : 'bg-border')} />
-          <span className={cn('mt-2 block text-xs', index === step ? 'font-medium text-foreground' : 'text-muted-foreground')}>
+          <span className={cn('block h-2 rounded-[3px]', index <= step ? 'bg-primary' : 'bg-border')} />
+          <span className={cn('mt-2 block text-[13px]', index === step ? 'font-medium text-foreground' : 'text-muted-foreground')}>
             {t(label)}
           </span>
         </li>
@@ -113,7 +113,7 @@ export function OnboardingPage() {
     // Setup shows the balances being entered, whatever the hide-amounts setting.
     <AlwaysShowAmounts>
     <div className="min-h-svh">
-      <div className="flex h-14 items-center justify-between px-4 sm:px-8">
+      <div className="shell flex h-14 items-center justify-between px-4 sm:px-8 lg:h-16">
         <Wordmark />
         <ThemeToggle />
       </div>
@@ -136,13 +136,13 @@ export function OnboardingPage() {
                       onClick={() => chooseLanguage(option)}
                       className={cn(
                         'flex items-start justify-between rounded-(--radius-card) border-2 bg-card p-5 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                        selected ? 'border-primary' : 'border-border hover:border-foreground/25',
+                        selected ? 'border-primary bg-brand-soft' : 'border-border hover:border-foreground/25',
                       )}
                     >
                       <span>
-                        <span className="block text-[17px] font-semibold">{t(`languages.${option}`)}</span>
+                        <span className="block section-title">{t(`languages.${option}`)}</span>
                         <span className="num mt-1 block text-sm text-muted-foreground">
-                          {formatDate(today, option)} · {formatIDR(1_250_000)}
+                          {formatDate(today, option)}, {formatIDR(1_250_000)}
                         </span>
                       </span>
                       {selected && <Check className="size-5 shrink-0" />}
@@ -159,7 +159,7 @@ export function OnboardingPage() {
           {step === 1 && (
             <>
               <StepHeading title={t('onboarding.cycleHeading')} body={t('onboarding.cycleBody')} />
-              <div className="rounded-(--radius-card) bg-card p-4 border sm:p-6">
+              <div>
                 <CycleDayPicker value={day} onChange={setCycleDay} />
                 <div className="mt-5">
                   <CyclePreview startDay={day} timezone={profile.timezone} />
@@ -184,13 +184,13 @@ export function OnboardingPage() {
           {step === 2 && (
             <>
               <StepHeading title={t('onboarding.accountsHeading')} body={t('onboarding.accountsBody')} />
-              <div className="rounded-(--radius-card) bg-card p-4 border sm:p-6">
+              <div>
                 <AccountForm />
               </div>
 
               <div className="mt-8">
                 <div className="flex items-baseline justify-between">
-                  <h2 className="text-base font-semibold">{t('onboarding.yourAccounts')}</h2>
+                  <h2 className="section-title">{t('onboarding.yourAccounts')}</h2>
                   {accountList.length > 0 && (
                     <span className="text-sm text-muted-foreground">
                       {t('money.totalBalance')} <Money amount={total} className="font-semibold text-foreground" />
@@ -198,15 +198,15 @@ export function OnboardingPage() {
                   )}
                 </div>
                 {accountList.length === 0 ? (
-                  <p className="mt-3 rounded-xl border border-dashed px-4 py-3 text-sm text-muted-foreground">
+                  <p className="mt-3 rounded-lg bg-muted px-4 py-3 text-sm text-muted-foreground">
                     {t('onboarding.needOneAccount')}
                   </p>
                 ) : (
-                  <ul className="mt-2">
+                  <ul className="mt-3 border-b">
                     {accountList.map((account) => {
                       const Icon = ACCOUNT_TYPE_ICONS[account.type]
                       return (
-                        <li key={account.id} className="flex h-16 items-center gap-3">
+                        <li key={account.id} className="flex h-16 items-center gap-3 border-t">
                           <span className="inline-flex size-6 shrink-0 items-center justify-center text-muted-foreground">
                             <Icon className="size-[18px]" />
                           </span>
@@ -214,7 +214,7 @@ export function OnboardingPage() {
                             <span className="block truncate text-[15px] font-medium">{account.name}</span>
                             <span className="block text-xs text-muted-foreground">{t(`accountTypes.${account.type}`)}</span>
                           </span>
-                          <Money amount={account.initial_balance} className="text-[15px]" />
+                          <Money amount={account.initial_balance} className="figure text-lg" />
                           <Button
                             variant="ghost"
                             size="icon-sm"

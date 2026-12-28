@@ -16,14 +16,14 @@ export function CycleNavigator({ cycle, offset, onOffsetChange }: CycleNavigator
   const { t } = useTranslation()
   return (
     <div className="flex items-center gap-1">
-      <Button variant="ghost" size="icon" aria-label={t('cycle.previous')} onClick={() => onOffsetChange(offset - 1)}>
+      <Button variant="secondary" size="icon" aria-label={t('cycle.previous')} onClick={() => onOffsetChange(offset - 1)}>
         <ChevronLeft />
       </Button>
-      <p className="min-w-0 px-1 text-base font-semibold">
+      <p className="figure min-w-0 px-2 text-xl">
         <span className="sr-only">{t('cycle.label')} </span>
         {formatCycleRange(cycle, currentLanguage())}
       </p>
-      <Button variant="ghost" size="icon" aria-label={t('cycle.next')} disabled={offset >= 0} onClick={() => onOffsetChange(offset + 1)}>
+      <Button variant="secondary" size="icon" aria-label={t('cycle.next')} disabled={offset >= 0} onClick={() => onOffsetChange(offset + 1)}>
         <ChevronRight />
       </Button>
       {offset < 0 && (

@@ -11,7 +11,7 @@ export function NotFoundPage() {
         <Wordmark />
       </Link>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
-        <h1 className="text-[28px] leading-9 font-semibold tracking-tight">{t('notFound.title')}</h1>
+        <h1 className="display text-[2.75rem]">{t('notFound.title')}</h1>
         <p className="mt-2 text-[15px] text-muted-foreground">{t('notFound.body')}</p>
         <Button className="mt-8 self-start" asChild>
           <Link to="/dashboard">{t('notFound.home')}</Link>

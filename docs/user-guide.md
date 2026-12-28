@@ -53,13 +53,12 @@ Klik **Selesai** untuk masuk ke Dasbor.
 
 ## 3. Tampilan dan navigasi
 
-- **Desktop**: menu di sidebar kiri dengan tiga kelompok: *Uang* (Dasbor, Transaksi, Safe-Pay,
-  Berulang), *Perencanaan* (Budget, Kalender, Laporan), *Atur* (Akun, Kategori). Pengaturan dan tombol
-  keluar ada di bawah.
+- **Desktop**: menu di bar atas (Dasbor, Transaksi, Safe-Pay, Berulang, Budget, Kalender, Laporan).
+  Akun, Kategori, Pengaturan, dan tombol keluar ada di menu akun, yaitu lingkaran inisial di kanan atas.
 - **HP**: bar bawah berisi Dasbor, Transaksi, tombol **+** (tambah transaksi), Kalender, dan
   **Lainnya** (menu sisanya).
 - **Kanan atas**: tombol mata (sembunyikan nominal), lonceng notifikasi, bahasa, dan tema
-  (Ikuti sistem / Terang / Gelap).
+  (Ikuti sistem / Terang / Gelap). Di layar laptop kecil, bahasa dan tema ada di Pengaturan.
 
 ## 4. Akun
 
@@ -235,11 +234,14 @@ Budget adalah batas pengeluaran per kategori yang **berlaku di setiap Cycle** (d
 
 Ringkasan dalam satu layar:
 
-- **Total Saldo, Saldo Tersedia, Dana Terkunci**: tombol mata di sebelah *Total Saldo* menyembunyikan
-  ketiganya.
+- **Total Saldo, Saldo Tersedia, Dana Terkunci**: tombol mata di sebelah *Saldo Tersedia*
+  menyembunyikan ketiganya.
 - **Maks per hari**: di bawah Saldo Tersedia, yaitu Saldo Tersedia dibagi sisa hari Cycle (hari ini
   ikut dihitung), dibulatkan ke bawah. Ini batas belanja harian supaya saldo cukup sampai gajian.
   Bila Saldo Tersedia nol atau minus, angkanya Rp 0.
+- **Grafik gajian ke gajian**: batang merah adalah belanja tiap hari yang lewat, batang pucat adalah
+  jatah per hari yang tersisa, dan koin emas menandai Safe-Pay yang jatuh tempo. Klik hari yang sudah
+  lewat untuk membuka transaksinya.
 - **Hari ini**: pemasukan, pengeluaran, dan transaksi hari ini.
 - **Cycle ini**: pemasukan dan pengeluaran Cycle berjalan, hari ke berapa, hitung mundur ke Cycle
   berikutnya, dan selisihnya.
@@ -251,7 +253,7 @@ Ringkasan dalam satu layar:
 
 Menu **Laporan**, per Cycle (ganti lewat panah):
 
-- **Pengeluaran per kategori**: donut empat kategori terbesar plus *Lainnya*, dengan nominal dan porsi.
+- **Pengeluaran per kategori**: satu bar berisi empat kategori terbesar plus *Lainnya*, dengan nominal dan porsi.
 - **Pemasukan vs pengeluaran**: bar enam Cycle terakhir.
 - **Pengeluaran sepanjang Cycle**: garis kumulatif harian dibanding total budget (garis putus-putus).
 
@@ -278,7 +280,7 @@ Berguna saat membuka Cawang di tempat umum.
 
 - **Semua nominal**: tombol mata di kanan atas, atau *Pengaturan → Tampilan → Sembunyikan semua
   nominal*. Nominal tampil sebagai `Rp ••••••`.
-- **Satu angka saja**: tombol mata di sebelah *Total Saldo* (Dasbor dan Akun) dan di setiap kartu akun.
+- **Satu angka saja**: tombol mata di sebelah *Saldo Tersedia* (Dasbor), *Total Saldo* (Akun), dan di setiap baris akun.
   Pilihan ini berlaku di atas pengaturan global, jadi bisa "semua tersembunyi kecuali Total Saldo" atau
   "semua tampil kecuali GoPay".
 - Kolom isian nominal dan kalkulator tetap terlihat supaya kamu bisa melihat yang sedang diketik.

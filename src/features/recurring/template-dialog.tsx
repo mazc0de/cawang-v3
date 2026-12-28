@@ -61,7 +61,7 @@ export function TemplateDialog({ open, onOpenChange, template }: TemplateDialogP
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[94svh] overflow-y-auto sm:max-w-lg sm:p-6">
         <DialogHeader>
-          <DialogTitle className="text-lg">{template ? t('recurring.editTitle') : t('recurring.addTitle')}</DialogTitle>
+          <DialogTitle>{template ? t('recurring.editTitle') : t('recurring.addTitle')}</DialogTitle>
           <DialogDescription>{t('recurring.formDescription')}</DialogDescription>
         </DialogHeader>
         {open && !accounts.isPending && <TemplateForm key={template?.id ?? 'new'} template={template} onDone={() => onOpenChange(false)} />}

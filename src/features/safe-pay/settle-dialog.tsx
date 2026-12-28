@@ -20,7 +20,7 @@ export function SettleDialog({ safePay, onOpenChange }: { safePay: SafePay | nul
     <Dialog open={safePay !== null} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md sm:p-6">
         <DialogHeader>
-          <DialogTitle className="text-lg">{t('safePay.settleTitle')}</DialogTitle>
+          <DialogTitle>{t('safePay.settleTitle')}</DialogTitle>
           <DialogDescription>{t('safePay.settleDescription')}</DialogDescription>
         </DialogHeader>
         {safePay && <SettleForm key={safePay.id} safePay={safePay} onDone={() => onOpenChange(false)} />}

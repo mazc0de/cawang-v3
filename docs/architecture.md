@@ -42,7 +42,7 @@ app/
    ├─ main.tsx              Provider: Theme → AmountVisibility → QueryClient → Tooltip → Auth → Router
    ├─ index.css             Token desain (warna, radius, font) + utilitas landing page
    ├─ router/               Definisi route dan guard (RequireAuth, RequireOnboarded, GuestOnly)
-   ├─ layouts/              AppShell (sidebar, top bar HP, bottom nav), AuthLayout, daftar menu
+   ├─ layouts/              AppShell (top bar, bottom nav HP), AuthLayout, daftar menu
    ├─ pages/                Satu folder per route; komposisi layar
    ├─ features/             Per area domain: hook data (queries.ts) + komponen khusus area itu
    ├─ components/           Komponen bersama (Money, AmountInput, DatePicker, PageHeader, …)
@@ -183,24 +183,25 @@ Pengaturan default di `main.tsx`:
 
 - Token warna, radius, dan font ada di `src/index.css` sebagai CSS variable untuk `:root` (terang) dan
   `.dark` (gelap), dipetakan ke Tailwind lewat `@theme inline`.
-- Arah desain **Tanggal Gajian** (redesign 2026-11-20 dengan skill Impeccable; aturan lengkap di
-  `DESIGN.md`, catatan produk di `PRODUCT.md`): hijau cabang dari logo menjadi shell (sidebar desktop,
-  top bar mobile, pita saldo di Dasbor), latar hijau daun pucat dengan kartu putih, dan emas logo hanya
-  untuk logo serta Dana Terkunci/Safe-Pay. Ciri khasnya Cycle strip di Dasbor
-  (`features/cycle/cycle-strip.tsx`): semua hari dari gajian ke gajian dalam satu baris.
-- Di dalam pita hijau, kelas `.shell` mengganti token (`--foreground`, `--muted`, …) dengan warna shell
-  sehingga komponen header tetap memakai kelas biasa. Kartu putih di dalam pita memakai `.unshell`
-  untuk kembali ke token halaman.
-- Landing page (struktur "Cabang tumbuh"): hero menggambar cabang logo dengan tiga koin sebagai
-  saldo yang bisa dicoba (Total, Dana terkunci dengan switch Safe-Pay, Saldo Tersedia), lalu demo
-  Cycle strip, demo catat cepat, daftar fitur, dan pita hijau penutup. Semua angka adalah contoh.
+- Arah desain **Gajian ke Gajian** (redesign 2026-12-28; aturan lengkap di `DESIGN.md`). Hijau, merah,
+  biru, dan kuning sudah berarti Income, Expense, Transfer, dan Dana Terkunci, jadi merek memakai warna
+  yang tersisa: ungu tua untuk aksi dan bidang lila datar untuk top bar serta saldo. Halaman berupa
+  lembar putih dengan daftar bergaris, bukan kartu.
+- Ciri khasnya Cycle strip (`features/cycle/cycle-strip.tsx`): hari yang lewat setinggi belanjanya, hari
+  yang tersisa setinggi jatah per hari, ditutup dinding ungu "Gajian". Dipakai di Dasbor dan hero landing.
+- Di dalam bidang lila, kelas `.shell` mengganti token (`--foreground`, `--muted`, …) sehingga komponen
+  tetap memakai kelas biasa. `.unshell` mengembalikan token halaman.
+- Font Archivo Variable memakai sumbu lebar: utility `figure` (angka), `display` (judul besar), dan
+  `section-title` dibuat rapat; teks baca tetap lebar normal.
+- Landing page: hero dengan Cycle strip yang bisa dicoba (catat belanja, kunci uang kos), pemilih tanggal
+  gajian, demo catat cepat, daftar fitur, dan penutup ungu tua. Semua angka adalah contoh.
 - Warna semantik tetap: Income hijau, Expense merah, Transfer biru, Locked Funds/Safe-Pay amber, dan
   status "Hampir habis" pada budget memakai oranye (`caution`).
 - Tema: `ThemeProvider` menyimpan pilihan di localStorage `cawang-theme` dan di profil. Skrip kecil di
   `index.html` memasang kelas `dark` sebelum render pertama supaya tidak berkedip.
-- Logo (`components/brand-mark.tsx`): batang cabang hijau dengan tiga koin emas, digambar dari
-  `public/favicon.svg`. Warna batang mengikuti `--logo-stem` (hijau tua di latar terang, hijau muda di
-  shell dan dark mode). Favicon dan ikon PWA ada di `public/`.
+- Logo (`components/brand-mark.tsx`): huruf C sebagai lingkaran satu Cycle, dengan koin emas (hari
+  gajian) di celahnya. Gambarnya sama dengan `public/favicon.svg`. Warna lingkaran mengikuti
+  `--logo-ring` (ungu di latar terang, ungu muda di dark mode). Favicon dan ikon PWA ada di `public/`.
 
 ## Visibilitas nominal (privasi)
 

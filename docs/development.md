@@ -96,12 +96,12 @@ sebaiknya ditaruh di `src/lib` bersama tesnya.
 - Gunakan token di `src/index.css` (`bg-card`, `text-muted-foreground`, `text-income`, `text-expense`,
   `text-transfer`, `text-locked`, `bg-brand-soft`, `text-caution`, …), jangan warna hex baru, kecuali
   palet kategori di `lib/palette.ts`.
-- Aturan arah Tanggal Gajian ada di `DESIGN.md`. Ringkasnya:
-  - hijau shell hanya untuk chrome (sidebar, top bar mobile, pita saldo); data memakai warna semantik;
+- Aturan arah Gajian ke Gajian ada di `DESIGN.md`. Ringkasnya:
+  - bidang lila (`.shell`) hanya untuk top bar, saldo Dasbor, hero landing, panel masuk, dan hari ini di Kalender; data memakai warna semantik;
   - emas (`gold`, `text-locked`) hanya untuk logo dan Dana Terkunci/Safe-Pay;
-  - kartu memakai border 1px, tanpa bayangan saat diam;
+  - bagian halaman memakai `Section`, `Stat`, `EmptyNote` dan `list-row`, bukan kartu;
   - satu `h1` per layar;
-  - angka rata kanan dengan digit tabular (`num`).
+  - angka memakai `Money` dengan `figure`, rata kanan di daftar.
 - Pemeriksaan dengan Impeccable (dijalankan dari folder `app/`):
 
   ```bash
@@ -117,7 +117,7 @@ sebaiknya ditaruh di `src/lib` bersama tesnya.
 
 1. Buat `src/pages/<nama>/<nama>-page.tsx` dengan `PageHeader` (berisi `h1`).
 2. Tambahkan route lazy di `src/router/index.tsx` di dalam `AppShell`.
-3. Tambahkan menu di `src/layouts/nav-items.ts` (`NAV`, `SIDEBAR_GROUPS`, dan `MORE_ITEMS` untuk HP).
+3. Tambahkan menu di `src/layouts/nav-items.ts` (`NAV`, `TOP_ITEMS` atau `SETUP_ITEMS`, dan `MORE_ITEMS` untuk HP).
 4. Tambahkan teks di `nav.*` dan bagian halaman di kedua file locale.
 
 ### Data baru
@@ -138,7 +138,7 @@ Cycle) disimpan lewat tombol + dialog konfirmasi.
 
 Versi aplikasi ada di `version` pada `package.json` (saat ini `1.0.0`). `vite.config.ts` membacanya
 saat build dan `src/lib/version.ts` menampilkannya sebagai `v1`, atau `v1.1` untuk `1.1.x`, di
-Pengaturan, sidebar, menu HP, dan footer landing.
+Pengaturan, menu akun, menu HP, dan footer landing.
 
 ## Masalah umum saat pengembangan
 

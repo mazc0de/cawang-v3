@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Money } from '@/components/money'
 import { PageHeader } from '@/components/page-header'
+import { EmptyNote, Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -31,6 +32,7 @@ import { todayIn } from '@/lib/dates'
 import { errorMessage } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
 import { nextDueDate } from '@/lib/recurring'
+import { cn } from '@/lib/utils'
 
 export function RecurringPage() {
   const { t } = useTranslation()
@@ -51,9 +53,9 @@ export function RecurringPage() {
   const schedule = (template: RecurringTemplate) => {
     const next = nextDueDate(template, today)
     const every = t('recurring.everyDay', { day: template.day_of_month })
-    if (!template.is_active) return `${every} · ${t('recurring.paused')}`
-    if (!next) return `${every} · ${t('recurring.ended')}`
-    return `${every} · ${t('recurring.nextOn', { date: formatDate(next, language) })}`
+    if (!template.is_active) return `${every}, ${t('recurring.paused')}`
+    if (!next) return `${every}, ${t('recurring.ended')}`
+    return `${every}, ${t('recurring.nextOn', { date: formatDate(next, language) })}`
   }
 
   return (
@@ -68,60 +70,57 @@ export function RecurringPage() {
         }
       />
 
-      <section className="mt-6 overflow-hidden rounded-(--radius-card) border bg-card" aria-labelledby="waiting">
-        <div className="px-4 pt-4 pb-1 sm:px-5">
-          <h2 id="waiting" className="text-base font-semibold">
-            {t('recurring.waitingHeading', { count: waiting.length })}
-          </h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">{t('recurring.waitingBody')}</p>
-        </div>
+      <Section className="mt-8 lg:mt-12" title={t('recurring.waitingHeading', { count: waiting.length })} description={t('recurring.waitingBody')}>
         {pending.isPending ? (
-          <div className="flex flex-col gap-2 p-5">
-            <Skeleton className="h-14 rounded-xl" />
-            <Skeleton className="h-14 rounded-xl" />
+          <div className="mt-3 flex flex-col gap-2">
+            <Skeleton className="h-14" />
+            <Skeleton className="h-14" />
           </div>
         ) : waiting.length === 0 ? (
-          <p className="mx-4 my-4 rounded-xl border border-dashed px-4 py-4 text-sm text-muted-foreground sm:mx-5">{t('recurring.nothingWaiting')}</p>
+          <EmptyNote>{t('recurring.nothingWaiting')}</EmptyNote>
         ) : (
-          <div className="pb-2">
+          <div className="mt-3">
             <PendingOccurrenceList occurrences={waiting} />
           </div>
         )}
-      </section>
+      </Section>
 
-      <section className="mt-6 overflow-hidden rounded-(--radius-card) border bg-card" aria-labelledby="templates">
-        <h2 id="templates" className="px-4 pt-4 pb-1 text-base font-semibold sm:px-5">
-          {t('recurring.templatesHeading', { count: list.length })}
-        </h2>
+      <Section className="mt-12" title={t('recurring.templatesHeading', { count: list.length })}>
         {templates.isPending ? (
-          <div className="flex flex-col gap-2 p-5">
-            <Skeleton className="h-14 rounded-xl" />
-            <Skeleton className="h-14 rounded-xl" />
+          <div className="mt-3 flex flex-col gap-2">
+            <Skeleton className="h-14" />
+            <Skeleton className="h-14" />
           </div>
         ) : list.length === 0 ? (
-          <div className="mx-4 my-4 flex flex-col items-start gap-3 rounded-xl border border-dashed px-4 py-4 sm:mx-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-muted-foreground">{t('recurring.noTemplates')}</p>
-            <Button variant="outline" size="sm" onClick={() => setEditing({ open: true, template: null })}>
-              <Plus />
-              {t('recurring.addTitle')}
-            </Button>
-          </div>
+          <EmptyNote
+            action={
+              <Button size="sm" onClick={() => setEditing({ open: true, template: null })}>
+                <Plus />
+                {t('recurring.addTitle')}
+              </Button>
+            }
+          >
+            {t('recurring.noTemplates')}
+          </EmptyNote>
         ) : (
-          <ul className="pb-2">
+          <ul className="-mx-2 mt-3 border-b">
             {list.map((template) => {
               const title = templateTitle(template, lookups)
               return (
-                <li key={template.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
+                <li key={template.id} className="list-row">
+                  <span aria-hidden="true" className={cn('figure w-9 shrink-0 text-center text-[1.75rem] leading-none', !template.is_active && 'text-muted-foreground')}>
+                    {template.day_of_month}
+                  </span>
                   <RecordTile type={template.type} categoryId={template.category_id} lookups={lookups} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-medium">{title}</p>
-                    <p className="truncate text-[13px] text-muted-foreground">{schedule(template)}</p>
+                    <p className="truncate text-[15px] font-semibold">{title}</p>
+                    <p className="text-[13px] text-muted-foreground">{schedule(template)}</p>
                   </div>
                   <Money
                     amount={template.amount}
                     tone={template.is_active ? template.type : 'muted'}
                     signed
-                    className="hidden text-[15px] font-medium sm:inline"
+                    className="figure hidden text-lg sm:inline"
                   />
                   <Switch
                     checked={template.is_active}
@@ -155,7 +154,7 @@ export function RecurringPage() {
             })}
           </ul>
         )}
-      </section>
+      </Section>
 
       <TemplateDialog
         open={editing.open}

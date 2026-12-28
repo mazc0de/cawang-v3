@@ -41,11 +41,11 @@ export const NAV = {
   settings: { to: '/settings', label: 'nav.settings', icon: Settings },
 } satisfies Record<string, NavItem>
 
-export const SIDEBAR_GROUPS: Array<{ label: 'nav.groupMoney' | 'nav.groupPlanning' | 'nav.groupSetup'; items: NavItem[] }> = [
-  { label: 'nav.groupMoney', items: [NAV.dashboard, NAV.transactions, NAV.safePay, NAV.recurring] },
-  { label: 'nav.groupPlanning', items: [NAV.budgets, NAV.calendar, NAV.reports] },
-  { label: 'nav.groupSetup', items: [NAV.accounts, NAV.categories] },
-]
+/** The desktop top bar: money first, then planning. */
+export const TOP_ITEMS: NavItem[] = [NAV.dashboard, NAV.transactions, NAV.safePay, NAV.recurring, NAV.budgets, NAV.calendar, NAV.reports]
+
+/** What the top bar keeps in the account menu, before Settings. */
+export const SETUP_ITEMS: NavItem[] = [NAV.accounts, NAV.categories]
 
 /** Everything the mobile bottom bar does not show directly. */
 export const MORE_ITEMS: NavItem[] = [

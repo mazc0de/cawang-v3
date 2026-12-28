@@ -37,11 +37,11 @@ pnpm dev        # http://localhost:8888
 | `src/lib/` | Framework-free logic: Cycle math, dates, IDR formatting, error codes |
 | `src/features/` | Data hooks and widgets per domain area (profile, accounts, cycle, …) |
 | `src/pages/` | One folder per route |
-| `src/layouts/` | App shell (sidebar, mobile top bar + bottom nav), auth layout |
+| `src/layouts/` | App shell (top bar, mobile bottom nav), auth layout |
 | `src/components/ui/` | shadcn/ui components (generated, lightly tuned) |
 | `src/i18n/` | EN/ID messages; `en.ts` defines the keys |
 | `src/pages/landing/` | Public landing page |
 | `.claude/skills/` | Project-local Claude skills: `impeccable`, `frontend-design`, `web-design-guidelines` |
 
-UI follows the **Tanggal Gajian** direction (tokens in `src/index.css`, rules in `DESIGN.md`). The app is a PWA
+UI follows the **Gajian ke Gajian** direction (tokens in `src/index.css`, rules in `DESIGN.md`). The app is a PWA
 (`vite-plugin-pwa`): installable, `start_url` `/dashboard`, read-only offline cache of Supabase reads.

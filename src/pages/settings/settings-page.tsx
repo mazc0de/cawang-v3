@@ -36,12 +36,12 @@ const OTHER_TIMEZONES = otherTimezones()
 
 function SettingsSection({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return (
-    <section className="grid gap-4 border-t py-8 first:border-t-0 first:pt-0 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-10">
-      <div className="lg:pt-6">
-        <h2 className="text-base font-semibold">{title}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+    <section className="grid gap-5 border-t py-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-16 lg:py-10">
+      <div>
+        <h2 className="section-title">{title}</h2>
+        <p className="mt-1.5 max-w-[45ch] text-sm text-muted-foreground">{description}</p>
       </div>
-      <div className="rounded-(--radius-card) bg-card p-4 border sm:p-6">{children}</div>
+      <div className="min-w-0 max-w-[600px]">{children}</div>
     </section>
   )
 }
@@ -130,12 +130,12 @@ export function SettingsPage() {
           {profile ? (
             <CycleSetting key={profile.cycle_start_day} profile={profile} />
           ) : (
-            <Skeleton className="h-[260px] rounded-xl" />
+            <Skeleton className="h-[260px]" />
           )}
         </SettingsSection>
 
         <SettingsSection title={t('amountPresets.settingsTitle')} description={t('amountPresets.settingsBody')}>
-          {profile ? <AmountPresetsSetting profile={profile} /> : <Skeleton className="h-28 rounded-xl" />}
+          {profile ? <AmountPresetsSetting profile={profile} /> : <Skeleton className="h-28" />}
         </SettingsSection>
 
         <SettingsSection title={t('settings.regionTitle')} description={t('settings.regionBody')}>
@@ -212,7 +212,7 @@ export function SettingsPage() {
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
               <div>
-                <p className="text-sm font-medium">{t('settings.resetTitle')}</p>
+                <p className="text-[15px] font-semibold">{t('settings.resetTitle')}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{t('settings.resetBody')}</p>
               </div>
               <ConfirmWordDialog
@@ -231,7 +231,7 @@ export function SettingsPage() {
             <div className="h-px bg-border" />
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
               <div>
-                <p className="text-sm font-medium">{t('settings.deleteTitle')}</p>
+                <p className="text-[15px] font-semibold">{t('settings.deleteTitle')}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{t('settings.deleteBody')}</p>
               </div>
               <ConfirmWordDialog

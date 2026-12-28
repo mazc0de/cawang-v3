@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Money } from '@/components/money'
 import { PageHeader } from '@/components/page-header'
+import { EmptyNote, Section, Stat } from '@/components/section'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import {
@@ -30,7 +31,7 @@ import { useAmountVisibility } from '@/providers/amount-visibility'
 
 type Pending = { kind: 'delete'; account: Account } | null
 
-function AccountCard({
+function AccountRow({
   account,
   balance,
   onEdit,
@@ -54,17 +55,43 @@ function AccountCard({
   const isNegative = current < 0 && !isHidden(privacyKey)
 
   return (
-    <article className="flex flex-col rounded-(--radius-card) border bg-card p-5">
-      <header className="flex items-start gap-3">
-        <Icon className="mt-0.5 size-5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[15px] font-semibold">{account.name}</h3>
-          <p className="text-[13px] text-muted-foreground">{t(`accountTypes.${account.type}`)}</p>
-        </div>
-        <AmountToggle privacyKey={privacyKey} name={account.name} className="-mt-1" />
+    <li className="list-row flex-wrap py-4 md:flex-nowrap">
+      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-ink">
+        <Icon className="size-[18px]" strokeWidth={1.75} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate text-base font-semibold">{account.name}</h3>
+        <p className="text-[13px] text-muted-foreground">{t(`accountTypes.${account.type}`)}</p>
+      </div>
+      {/* On phones the figures take their own line under the name. */}
+      <div className="order-last w-full pl-13 md:order-none md:w-auto md:pl-0 md:text-right">
+        <p className="text-[13px] text-muted-foreground">{t('money.availableBalance')}</p>
+        <Money amount={available} privacyKey={privacyKey} tone={available < 0 && !isHidden(privacyKey) ? 'expense' : 'default'} className="figure block text-[1.75rem] leading-8" />
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground md:justify-end">
+          {locked > 0 && (
+            <>
+              <span>
+                {t('money.accountBalance')} <Money amount={current} privacyKey={privacyKey} />
+              </span>
+              <span className="inline-flex items-center gap-1 text-locked">
+                <Lock className="size-3.5" />
+                {t('money.lockedFunds')} <Money amount={locked} privacyKey={privacyKey} />
+              </span>
+            </>
+          )}
+          {isNegative && (
+            <span className="inline-flex items-center gap-1 text-expense">
+              <TriangleAlert className="size-3.5" />
+              {t('accounts.negativeWarning')}
+            </span>
+          )}
+        </p>
+      </div>
+      <div className="flex items-center">
+        <AmountToggle privacyKey={privacyKey} name={account.name} />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" className="-mt-1 -mr-2 text-muted-foreground" aria-label={t('common.actionsFor', { name: account.name })}>
+            <Button variant="ghost" size="icon-sm" className="text-muted-foreground" aria-label={t('common.actionsFor', { name: account.name })}>
               <MoreHorizontal />
             </Button>
           </DropdownMenuTrigger>
@@ -84,37 +111,8 @@ function AccountCard({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      </header>
-
-      <p className="mt-6 text-[13px] text-muted-foreground">{t('money.accountBalance')}</p>
-      <Money amount={current} privacyKey={privacyKey} tone={isNegative ? 'expense' : 'default'} className="text-2xl font-semibold tracking-tight" />
-      {isNegative && (
-        <p className="mt-1 flex items-center gap-1.5 text-[13px] text-expense">
-          <TriangleAlert className="size-3.5" />
-          {t('accounts.negativeWarning')}
-        </p>
-      )}
-
-      <dl className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t pt-3 text-[13px]">
-        <div className="flex gap-1.5">
-          <dt className="text-muted-foreground">{t('money.availableBalance')}</dt>
-          <dd>
-            <Money amount={available} privacyKey={privacyKey} />
-          </dd>
-        </div>
-        {locked > 0 && (
-          <div className="flex items-center gap-1.5 text-locked">
-            <dt className="flex items-center gap-1">
-              <Lock className="size-3.5" />
-              {t('money.lockedFunds')}
-            </dt>
-            <dd>
-              <Money amount={locked} privacyKey={privacyKey} />
-            </dd>
-          </div>
-        )}
-      </dl>
-    </article>
+      </div>
+    </li>
   )
 }
 
@@ -162,46 +160,39 @@ export function AccountsPage() {
         }
       />
 
-      <section className="mt-6 grid overflow-hidden rounded-(--radius-card) border bg-card sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]" aria-label={t('money.totalBalance')}>
-        <div className="p-5">
-          <div className="-my-1.5 flex items-center gap-1">
-            <p className="text-sm text-muted-foreground">{t('money.totalBalance')}</p>
-            <AmountToggle privacyKey="summary" name={t('money.totalBalance')} />
-          </div>
-          {accounts.isPending ? (
-            <Skeleton className="mt-2 h-9 w-48" />
-          ) : (
-            <Money amount={totals.total} privacyKey="summary" className="mt-1 block text-[32px] leading-10 font-semibold tracking-tight" />
-          )}
-        </div>
-        <div className="grid grid-cols-2 border-t sm:col-span-2 sm:grid-cols-2 sm:border-t-0 sm:border-l">
-          <div className="border-r p-5">
-            <p className="text-sm text-muted-foreground">{t('money.availableBalance')}</p>
-            <Money amount={totals.total - totals.locked} privacyKey="summary" className="mt-1 block text-xl font-semibold" />
-          </div>
-          <div className="p-5">
-            <p className="text-sm text-muted-foreground">{t('money.lockedFunds')}</p>
-            <Money amount={totals.locked} privacyKey="summary" tone={totals.locked ? 'locked' : 'muted'} className="mt-1 block text-xl font-semibold" />
-          </div>
-        </div>
+      <section className="mt-8 flex flex-wrap items-end gap-x-14 gap-y-5 lg:mt-12" aria-label={t('money.totalBalance')}>
+        <Stat
+          size="lg"
+          label={
+            <>
+              {t('money.totalBalance')}
+              <AmountToggle privacyKey="summary" name={t('money.totalBalance')} className="-my-1.5" />
+            </>
+          }
+        >
+          {accounts.isPending ? <Skeleton className="h-14 w-56" /> : <Money amount={totals.total} privacyKey="summary" />}
+        </Stat>
+        <Stat label={t('money.availableBalance')}>
+          <Money amount={totals.total - totals.locked} privacyKey="summary" />
+        </Stat>
+        <Stat label={t('money.lockedFunds')}>
+          <Money amount={totals.locked} privacyKey="summary" tone={totals.locked ? 'locked' : 'muted'} />
+        </Stat>
       </section>
 
-      <section className="mt-8" aria-labelledby="active-accounts">
-        <h2 id="active-accounts" className="text-base font-semibold">
-          {t('accounts.activeHeading', { count: active.length })}
-        </h2>
+      <Section className="mt-12" title={t('accounts.activeHeading', { count: active.length })}>
         {accounts.isPending ? (
-          <div className="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-3 flex flex-col gap-2">
             {[0, 1, 2].map((index) => (
-              <Skeleton key={index} className="h-[188px] rounded-(--radius-card)" />
+              <Skeleton key={index} className="h-[72px]" />
             ))}
           </div>
         ) : active.length === 0 ? (
-          <p className="mt-3 rounded-xl border border-dashed px-4 py-5 text-sm text-muted-foreground">{t('accounts.empty')}</p>
+          <EmptyNote>{t('accounts.empty')}</EmptyNote>
         ) : (
-          <div className="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="-mx-2 mt-3 border-b">
             {active.map((account) => (
-              <AccountCard
+              <AccountRow
                 key={account.id}
                 account={account}
                 balance={balances?.get(account.id)}
@@ -210,22 +201,18 @@ export function AccountsPage() {
                 onDelete={() => setPending({ kind: 'delete', account })}
               />
             ))}
-          </div>
+          </ul>
         )}
-      </section>
+      </Section>
 
       {archived.length > 0 && (
-        <section className="mt-10" aria-labelledby="archived-accounts">
-          <h2 id="archived-accounts" className="text-base font-semibold">
-            {t('accounts.archivedHeading', { count: archived.length })}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">{t('accounts.archivedBody')}</p>
-          <ul className="mt-3 overflow-hidden rounded-(--radius-card) border bg-card">
+        <Section className="mt-12" title={t('accounts.archivedHeading', { count: archived.length })} description={t('accounts.archivedBody')}>
+          <ul className="-mx-2 mt-3 border-b">
             {archived.map((account) => {
               const Icon = ACCOUNT_TYPE_ICONS[account.type]
               return (
-                <li key={account.id} className="flex items-center gap-3 border-b px-5 py-3 last:border-b-0">
-                  <Icon className="size-5 text-muted-foreground" strokeWidth={1.75} />
+                <li key={account.id} className="list-row">
+                  <Icon className="mx-2.5 size-5 text-muted-foreground" strokeWidth={1.75} />
                   <span className="min-w-0 flex-1 truncate text-[15px] text-muted-foreground">{account.name}</span>
                   <Button variant="ghost" size="sm" onClick={() => archive(account, false)}>
                     <ArchiveRestore />
@@ -235,13 +222,13 @@ export function AccountsPage() {
               )
             })}
           </ul>
-        </section>
+        </Section>
       )}
 
       <Dialog open={form.open} onOpenChange={(open) => setForm((current) => ({ ...current, open }))}>
         <DialogContent className="sm:max-w-lg sm:p-6">
           <DialogHeader>
-            <DialogTitle className="text-lg">{form.account ? t('accounts.editTitle') : t('onboarding.addAccount')}</DialogTitle>
+            <DialogTitle>{form.account ? t('accounts.editTitle') : t('onboarding.addAccount')}</DialogTitle>
             <DialogDescription className="sr-only">{t('onboarding.accountsBody')}</DialogDescription>
           </DialogHeader>
           {form.open && (

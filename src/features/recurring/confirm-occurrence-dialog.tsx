@@ -28,7 +28,7 @@ export function ConfirmOccurrenceDialog({
     <Dialog open={occurrence !== null} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md sm:p-6">
         <DialogHeader>
-          <DialogTitle className="text-lg">{t('recurring.confirmTitle', { name: title })}</DialogTitle>
+          <DialogTitle>{t('recurring.confirmTitle', { name: title })}</DialogTitle>
           <DialogDescription>
             {occurrence && t('recurring.confirmDescription', { date: formatDate(occurrence.dueDate, currentLanguage()) })}
           </DialogDescription>

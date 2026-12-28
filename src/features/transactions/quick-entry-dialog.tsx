@@ -42,7 +42,7 @@ export function QuickEntryDialog({ open, onOpenChange, defaultDate }: QuickEntry
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[94svh] overflow-y-auto sm:max-w-[720px] sm:p-6">
         <DialogHeader>
-          <DialogTitle className="text-lg">{t('quickEntry.title')}</DialogTitle>
+          <DialogTitle>{t('quickEntry.title')}</DialogTitle>
           <DialogDescription>{t('quickEntry.description')}</DialogDescription>
         </DialogHeader>
         {open && !accounts.isPending && !categories.isPending && (

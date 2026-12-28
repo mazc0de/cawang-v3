@@ -25,7 +25,7 @@ export function BudgetDialog({ open, onOpenChange, budget, categories }: BudgetD
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md sm:p-6">
         <DialogHeader>
-          <DialogTitle className="text-lg">{budget ? t('budgets.editTitle') : t('budgets.addTitle')}</DialogTitle>
+          <DialogTitle>{budget ? t('budgets.editTitle') : t('budgets.addTitle')}</DialogTitle>
           <DialogDescription>{t('budgets.formDescription')}</DialogDescription>
         </DialogHeader>
         {open && <BudgetForm key={budget?.id ?? 'new'} budget={budget} categories={categories} onDone={() => onOpenChange(false)} />}

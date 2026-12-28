@@ -19,41 +19,30 @@ export function BalanceFragment() {
   const available = total - SAMPLE_LOCKED
 
   return (
-    <figure data-ui className="w-full max-w-[420px]">
-      <div className="unshell rounded-(--radius-card) border bg-card p-6 shadow-[0_24px_60px_-24px_rgb(0_0_0/0.45)]">
-        <p className="text-sm text-muted-foreground">{t('money.availableBalance')}</p>
-        <Money amount={available} className="mt-1 block text-[32px] leading-10 font-extrabold tracking-tight" />
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <span className="text-muted-foreground">
-            {t('money.totalBalance')} <Money amount={total} className="text-foreground" />
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-locked-soft px-2.5 py-0.5 text-locked">
-            <Lock className="size-3.5" />
-            {t('money.lockedFunds')} <Money amount={SAMPLE_LOCKED} />
-          </span>
-        </div>
-        <p className="mt-1.5 text-xs text-muted-foreground">Safe-Pay · {t('fragment.safePayNote')}</p>
-
-        <p className="mt-6 text-sm font-medium">{t('fragment.accountsHeading')}</p>
-        <ul className="mt-2">
-          {SAMPLE_ACCOUNTS.map((account) => {
-            const Icon = ACCOUNT_TYPE_ICONS[account.type]
-            return (
-              <li key={account.name} className="flex h-14 items-center gap-3">
-                <span className="inline-flex size-6 shrink-0 items-center justify-center text-muted-foreground">
-                  <Icon className="size-[18px]" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-medium">{account.name}</span>
-                  <span className="block text-xs text-muted-foreground">{t(`accountTypes.${account.type}`)}</span>
-                </span>
-                <Money amount={account.balance} className="text-[15px]" />
-              </li>
-            )
-          })}
-        </ul>
-      </div>
-      <figcaption className="mt-3 text-center text-xs text-muted-foreground">{t('fragment.caption')}</figcaption>
+    <figure className="w-full max-w-[560px]">
+      <p className="text-[15px] font-semibold">{t('money.availableBalance')}</p>
+      <Money amount={available} className="figure block text-[clamp(4rem,7.4vw,6.5rem)] leading-none font-extrabold tracking-[-0.03em]" />
+      <p className="mt-3 text-[15px]">
+        {t('money.totalBalance')} <Money amount={total} className="font-bold" />
+      </p>
+      <ul className="mt-10 border-b">
+        {SAMPLE_ACCOUNTS.map((account) => {
+          const Icon = ACCOUNT_TYPE_ICONS[account.type]
+          return (
+            <li key={account.name} className="flex h-14 items-center gap-3 border-t">
+              <Icon className="size-5" strokeWidth={1.75} />
+              <span className="flex-1 text-base font-semibold">{account.name}</span>
+              <Money amount={account.balance} className="figure text-xl" />
+            </li>
+          )
+        })}
+        <li className="flex h-14 items-center gap-3 border-t text-locked">
+          <Lock className="size-5" strokeWidth={1.75} />
+          <span className="flex-1 text-base font-semibold">{t('money.lockedFunds')}</span>
+          <Money amount={SAMPLE_LOCKED} className="figure text-xl" />
+        </li>
+      </ul>
+      <figcaption className="mt-4 text-[13px] text-muted-foreground">{t('fragment.caption')}</figcaption>
     </figure>
   )
 }

@@ -25,8 +25,8 @@ export default defineConfig({
         start_url: '/dashboard',
         scope: '/',
         display: 'standalone',
-        background_color: '#f6faee',
-        theme_color: '#1f4d27',
+        background_color: '#ffffff',
+        theme_color: '#d9c7fa',
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
@@ -37,7 +37,7 @@ export default defineConfig({
         navigateFallback: '/index.html',
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         // The app is Indonesian and English; other scripts' font files load only if ever needed.
-        globIgnores: ['**/manrope-{cyrillic,cyrillic-ext,greek,vietnamese}-*'],
+        globIgnores: ['**/archivo-{vietnamese,extra}-*'],
         runtimeCaching: [
           {
             // Offline is read-only: only Supabase GETs are cached, writes always need the network.
