@@ -85,7 +85,7 @@
   --dock: #2b1540;
   --dock-foreground: #ffffff;
   --dock-muted: #c4b3d8;
-  --logo-stem: #2f6b2f;
+  --logo-ring: #4a1d80;
   --gold: #e9b21a;
   /* Expense as a filled bar on lilac: lighter than the text red, still 3:1 on the field. */
   --strip-spend: #c43d29;
@@ -141,7 +141,7 @@
   --dock: #3a2358;
   --dock-foreground: #ffffff;
   --dock-muted: #c0aedb;
-  --logo-stem: #76bd66;
+  --logo-ring: #ccb3ff;
 
   --background: #150d1e;
   --foreground: #f1ebf8;
