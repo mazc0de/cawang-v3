@@ -31,7 +31,7 @@ Budget is left before the next payday.
 
 - Mobile-first web app, installable PWA (`start_url` `/dashboard`), offline read-only; writes need the
   network and fail at once offline with a banner.
-- Desktop: sidebar with 10 menus. Mobile: bottom nav (Dashboard, Transactions, centre **+** add
+- Desktop: top bar with 7 menus; Accounts, Categories and Settings in the account menu. Mobile: bottom nav (Dashboard, Transactions, centre **+** add
   Transaction, Calendar, "More" sheet). Header: notification bell, language switch, theme toggle.
 - Fast entry matters: calculator beside the amount, expressions in the Amount field, quick-amount
   chips, Bulk Entry with paste from Excel.
@@ -52,11 +52,10 @@ Budget is left before the next payday.
 
 ## Brand Commitments
 
-- Name **Cawang** ("cabang", a branch). Logo (2026-11-20): a green stem branching into three gold
-  coins — money that grows on a branch. Source files: `/Users/mkp/Downloads/cawang-favicon/`
-  (favicon.svg / .ico, 16/32 px, apple-touch-icon, icon-192/512, site.webmanifest). Logo colours as
-  drawn: green `#2F6B2F`, gold `#E9B21A`, cream `#F6FAEE`. The logo replaces the previous C +
-  candlesticks BrandMark.
+- Name **Cawang** ("cabang", a branch). Logo (2026-12-28): a C that is one
+  Cycle, with the salary's gold coin in its opening. Source file: `public/favicon.svg`; the PNG and
+  ICO icons in `public/` are rendered from it. Logo colours: violet `#4A1D80`, pale lilac `#E6DAF9`,
+  gold `#F2BD22` (`#E9B21A` inside the app). It replaces the green branch with three coins.
 - **Semantic data colours are binding** (confirmed 2026-11-20): green = Income, red = Expense,
   neutral/blue = Transfer, amber = Locked Funds / Safe-Pay. Brand identity must not blur them.
 - Full redesign of every surface (landing, auth, onboarding, all app screens) confirmed 2026-11-20;
