@@ -89,9 +89,11 @@ interface TransactionDialogProps {
   transaction: Transaction | null
   /** The day the Transactions page is showing; new Transactions start on it. */
   defaultDate: IsoDate
+  /** Start a new Transaction as a Transfer into a savings Account. */
+  forSavings?: boolean
 }
 
-export function TransactionDialog({ open, onOpenChange, transaction, defaultDate }: TransactionDialogProps) {
+export function TransactionDialog({ open, onOpenChange, transaction, defaultDate, forSavings = false }: TransactionDialogProps) {
   const { t } = useTranslation()
   const isTransfer = transaction?.type === 'transfer'
   const fee = useAdminFee(open && isTransfer ? transaction.id : null)
@@ -111,6 +113,7 @@ export function TransactionDialog({ open, onOpenChange, transaction, defaultDate
             transaction={transaction}
             adminFee={fee.data ?? null}
             defaultDate={defaultDate}
+            forSavings={forSavings}
             onDone={() => onOpenChange(false)}
           />
         ) : (
@@ -127,10 +130,11 @@ interface TransactionFormProps {
   transaction: Transaction | null
   adminFee: number | null
   defaultDate: IsoDate
+  forSavings: boolean
   onDone: () => void
 }
 
-function TransactionForm({ transaction, adminFee, defaultDate, onDone }: TransactionFormProps) {
+function TransactionForm({ transaction, adminFee, defaultDate, forSavings, onDone }: TransactionFormProps) {
   const { t } = useTranslation()
   const profile = useCurrentProfile()
   const today = todayIn(profile.timezone)
@@ -158,14 +162,16 @@ function TransactionForm({ transaction, adminFee, defaultDate, onDone }: Transac
         ...blankExtras,
       }
     }
+    const active = accounts.filter((account) => !account.archived_at)
+    const source = forSavings ? active.find((account) => !account.is_savings) : active[0]
     return {
-      type: 'expense',
+      type: forSavings ? 'transfer' : 'expense',
       amount: null as unknown as number,
       date: defaultDate,
       // Today defaults to now; another day defaults to midday.
       time: defaultDate === today ? zonedParts(new Date().toISOString(), profile.timezone).time : '12:00',
-      account_id: accounts.find((account) => !account.archived_at)?.id ?? '',
-      to_account_id: '',
+      account_id: source?.id ?? '',
+      to_account_id: forSavings ? (active.find((account) => account.is_savings)?.id ?? '') : '',
       category_id: '',
       note: '',
       admin_fee: null,

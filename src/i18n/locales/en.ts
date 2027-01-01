@@ -523,6 +523,16 @@ export const en = {
     dailyAllowanceDays_one: '{{count}} day left',
     dailyAllowanceDays_other: '{{count}} days left',
   },
+  savings: {
+    saved: 'You have saved <amount/> this Cycle',
+    reserved: '<amount/> is still set aside in Safe-Pay and not counted as saved yet.',
+    none: 'You have not saved anything this Cycle',
+    noneHint: 'Set some aside before it gets spent.',
+    noAccountHint: 'Create an account marked as Savings account, then transfer money into it.',
+    save: 'Save now',
+    openSafePay: 'Open Safe-Pay',
+    createAccount: 'Create savings account',
+  },
   reports: {
     byCategory: 'Expense by category',
     byCategoryBody: 'Where this Cycle’s money went.',

@@ -523,6 +523,16 @@ export const id: Messages = {
     dailyAllowanceDays_one: '{{count}} hari tersisa',
     dailyAllowanceDays_other: '{{count}} hari tersisa',
   },
+  savings: {
+    saved: 'Cycle ini kamu sudah nabung <amount/>',
+    reserved: '<amount/> masih disisihkan di Safe-Pay, belum dihitung sebagai tabungan.',
+    none: 'Kamu belum nabung di Cycle ini',
+    noneHint: 'Sisihkan sebagian sebelum uangnya terpakai.',
+    noAccountHint: 'Buat akun yang ditandai Akun tabungan, lalu transfer uangnya ke sana.',
+    save: 'Nabung sekarang',
+    openSafePay: 'Buka Safe-Pay',
+    createAccount: 'Buat akun tabungan',
+  },
   reports: {
     byCategory: 'Pengeluaran per kategori',
     byCategoryBody: 'Ke mana uang di Cycle ini pergi.',

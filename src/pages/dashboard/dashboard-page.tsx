@@ -7,6 +7,7 @@ import { EmptyNote, Section, Stat } from '@/components/section'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAccountBalances, useActiveAccounts } from '@/features/accounts/queries'
+import { SavingsNote } from '@/features/accounts/savings-note'
 import { CycleSummary } from '@/features/budgets/cycle-summary'
 import { useBudgetProgress } from '@/features/budgets/queries'
 import { BudgetStatusPill } from '@/features/budgets/status-pill'
@@ -24,6 +25,7 @@ import { dailyAllowance, daysUntilNextCycle } from '@/lib/cycle'
 import type { Transaction } from '@/lib/database'
 import { diffInDays, zonedParts } from '@/lib/dates'
 import { formatCycleRange } from '@/lib/format'
+import { netSaved, reservedForSavings } from '@/lib/savings'
 import { cn } from '@/lib/utils'
 import { useAmountVisibility } from '@/providers/amount-visibility'
 
@@ -60,6 +62,8 @@ export function DashboardPage() {
 
   const balance = summarizeBalances(accounts.data ?? [], balances)
   const hasSavings = (accounts.data ?? []).some((account) => account.is_savings)
+  // Archived savings accounts still count for what was moved this Cycle.
+  const savingsIds = new Set([...lookups.accounts.values()].filter((account) => account.is_savings).map((account) => account.id))
   const available = balance.available
   const cycleRows = cycleTransactions.data ?? []
   const todayRows = cycleRows.filter((row) => zonedParts(row.occurred_at, timezone).date === today).reverse()
@@ -171,6 +175,15 @@ export function DashboardPage() {
           </section>
         </div>
       </div>
+
+      {accounts.data && cycleTransactions.data && safePays.data && (
+        <SavingsNote
+          className="mt-6 lg:mt-8"
+          saved={netSaved(cycleRows, savingsIds)}
+          reserved={reservedForSavings(safePays.data, savingsIds)}
+          hasSavingsAccount={hasSavings}
+        />
+      )}
 
       <Section
         className="mt-8 lg:mt-12"
