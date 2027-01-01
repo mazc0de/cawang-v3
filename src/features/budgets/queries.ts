@@ -70,7 +70,7 @@ export function useBudgetProgress(cycle: Cycle, timezone: string) {
     }
     const pendingBy = new Map<string, number>()
     for (const item of safePays.data) {
-      if (item.status === 'pending') pendingBy.set(item.category_id, (pendingBy.get(item.category_id) ?? 0) + item.amount)
+      if (item.status === 'pending' && item.category_id) pendingBy.set(item.category_id, (pendingBy.get(item.category_id) ?? 0) + item.amount)
     }
     const byId = new Map(categories.data.map((category) => [category.id, category]))
     const rows: BudgetProgress[] = budgets.data.map((budget) => {

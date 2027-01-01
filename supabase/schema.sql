@@ -47,6 +47,11 @@ create table if not exists public.accounts (
   unique (user_id, id)
 );
 
+-- Added after v1 launch: money set aside. Counted in Total Balance, left out of the summed
+-- Available Balance and the daily allowance.
+alter table public.accounts
+  add column if not exists is_savings boolean not null default false;
+
 create table if not exists public.categories (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -125,6 +130,24 @@ create table if not exists public.safe_pays (
 
 create index if not exists safe_pays_user_status_idx on public.safe_pays (user_id, status);
 create index if not exists safe_pays_account_idx on public.safe_pays (account_id);
+
+-- Added after v1 launch: a Safe-Pay may hold money for a Transfer (e.g. into savings). It then has
+-- a destination account instead of a Category.
+alter table public.safe_pays add column if not exists to_account_id uuid;
+alter table public.safe_pays alter column category_id drop not null;
+do $$
+begin
+  alter table public.safe_pays add constraint safe_pays_to_account_fkey
+    foreign key (user_id, to_account_id) references public.accounts (user_id, id);
+exception when duplicate_object then null;
+end $$;
+do $$
+begin
+  alter table public.safe_pays add constraint safe_pays_target_check
+    check ((to_account_id is null) <> (category_id is null) and to_account_id is distinct from account_id);
+exception when duplicate_object then null;
+end $$;
+create index if not exists safe_pays_to_account_idx on public.safe_pays (to_account_id);
 
 create table if not exists public.recurring_templates (
   id uuid primary key default gen_random_uuid(),
@@ -374,7 +397,8 @@ create or replace function public.check_account_archive()
 returns trigger language plpgsql set search_path = public as $$
 begin
   if old.archived_at is null and new.archived_at is not null then
-    if exists (select 1 from public.safe_pays where account_id = new.id and status = 'pending') then
+    if exists (select 1 from public.safe_pays
+               where new.id in (account_id, to_account_id) and status = 'pending') then
       raise exception 'ACCOUNT_HAS_PENDING_SAFE_PAY';
     end if;
     if (select balance from public.account_balances where account_id = new.id) <> 0 then
@@ -435,7 +459,7 @@ drop trigger if exists transactions_revert_safe_pay on public.transactions;
 create trigger transactions_revert_safe_pay before delete on public.transactions
   for each row execute function public.revert_settled_safe_pay();
 
--- Safe-Pay: Expense category, and never more than the account's Available Balance.
+-- Safe-Pay: an Expense category unless it is for a Transfer, and never more than the account's Available Balance.
 -- A revert (settled → pending) is not checked: it is caused by a delete and must not block it.
 create or replace function public.check_safe_pay()
 returns trigger language plpgsql set search_path = public as $$
@@ -654,7 +678,8 @@ begin
   return v_count;
 end $$;
 
--- Settle: the Safe-Pay becomes an Expense Transaction; the amount and date may differ.
+-- Settle: the Safe-Pay becomes an Expense, or a Transfer when it has a destination account; the
+-- amount and date may differ.
 create or replace function public.settle_safe_pay(
   p_id uuid,
   p_amount bigint,
@@ -672,9 +697,10 @@ begin
     raise exception 'SAFE_PAY_NOT_PENDING';
   end if;
 
-  insert into public.transactions (type, amount, occurred_at, account_id, category_id, note)
-  values ('expense', p_amount, p_occurred_at, v_safe_pay.account_id, v_safe_pay.category_id,
-          v_safe_pay.note)
+  insert into public.transactions (type, amount, occurred_at, account_id, to_account_id, category_id, note)
+  values (case when v_safe_pay.to_account_id is null then 'expense' else 'transfer' end,
+          p_amount, p_occurred_at, v_safe_pay.account_id, v_safe_pay.to_account_id,
+          v_safe_pay.category_id, v_safe_pay.note)
   returning id into v_tx;
 
   update public.safe_pays

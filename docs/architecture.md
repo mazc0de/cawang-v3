@@ -136,7 +136,7 @@ Pengaturan default di `main.tsx`:
 
 - Rupiah selalu bilangan bulat (`bigint` di database).
 - Ditampilkan oleh komponen `Money`: "Rp" lebih kecil, digit tabular, dan warna semantik (income hijau,
-  expense merah, transfer biru, locked amber).
+  expense merah, transfer biru, locked amber). Ikon Transfer berlatar biru penuh, kategori berlatar pucat.
 - Input lewat `AmountInput`, yang memakai `parseAmountInput`:
   - angka biasa: semua titik dianggap pemisah ribuan;
   - ekspresi: dihitung oleh `evaluateAmount`;
@@ -152,7 +152,7 @@ Pengaturan default di `main.tsx`:
 
   | Guard | Perilaku |
   | --- | --- |
-  | `GuestOnly` | Login/daftar/lupa sandi; pengguna yang sudah masuk dialihkan ke `/dashboard` |
+  | `GuestOnly` | Landing page, login/daftar/lupa sandi; pengguna yang sudah masuk dialihkan ke `/dashboard` |
   | `RequireAuth` | Semua halaman app dan onboarding; tanpa sesi dialihkan ke `/login` |
   | `RequireOnboarded` | Layar app; profil tanpa `onboarding_completed_at` dialihkan ke `/onboarding`. Menampilkan error + Coba lagi bila profil gagal dimuat |
 
@@ -161,7 +161,7 @@ Pengaturan default di `main.tsx`:
 
 | Route | Halaman |
 | --- | --- |
-| `/` | Landing page |
+| `/` | Landing page; pengguna yang sudah masuk langsung ke `/dashboard` |
 | `/login`, `/register`, `/forgot-password`, `/reset-password` | Autentikasi |
 | `/onboarding` | Setup awal |
 | `/dashboard`, `/transactions`, `/safe-pay`, `/recurring`, `/budgets`, `/calendar`, `/reports`, `/accounts`, `/categories`, `/settings` | Layar app |

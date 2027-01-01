@@ -88,8 +88,9 @@ export function TransactionsPage() {
       : null,
   )
 
-  // The bottom bar's "+" lands here with ?new=1; closing the form drops the flag.
-  const newFromNav = params.get('new') === '1'
+  // The bottom bar's "+" lands here with ?new=1, the savings reminder with ?new=savings; closing the form drops the flag.
+  const newParam = params.get('new')
+  const newFromNav = newParam === '1' || newParam === 'savings'
   const closeForm = () => {
     setEditing({ open: false, transaction: null })
     if (newFromNav)
@@ -297,6 +298,7 @@ export function TransactionsPage() {
         onOpenChange={(open) => (open ? setEditing((current) => ({ ...current, open })) : closeForm())}
         transaction={newFromNav ? null : editing.transaction}
         defaultDate={date}
+        forSavings={newParam === 'savings'}
       />
       <BulkEntryDialog open={bulkOpen} onOpenChange={setBulkOpen} defaultDate={date} />
       <QuickEntryDialog open={quickOpen} onOpenChange={setQuickOpen} defaultDate={date} />

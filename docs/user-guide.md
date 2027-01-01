@@ -34,6 +34,8 @@ Settings.
 - **Lupa kata sandi**: di halaman Masuk, klik *Lupa kata sandi?*, masukkan email, lalu buka tautan di
   email untuk membuat kata sandi baru.
 
+Selama masih masuk, membuka alamat utama Cawang langsung menampilkan Dasbor.
+
 Bahasa awal mengikuti bahasa browser dan bisa diganti kapan saja lewat tombol bahasa di pojok kanan
 atas.
 
@@ -64,17 +66,22 @@ Klik **Selesai** untuk masuk ke Dasbor.
 
 Menu **Akun** menampilkan:
 
-- **Ringkasan**: Total Saldo, Saldo Tersedia, dan Dana Terkunci dari semua akun aktif.
+- **Ringkasan**: Total Saldo, Saldo Tersedia, dan Dana Terkunci dari semua akun aktif, plus Tabungan
+  bila ada akun tabungan.
 - **Kartu per akun**: Saldo Akun, Saldo Tersedia, dan Dana Terkunci (bila ada Safe-Pay).
 
 Aksi lewat menu titik tiga di kartu:
 
 | Aksi | Aturan |
 | --- | --- |
-| **Ubah** | Nama, tipe, dan Saldo Awal. Mengubah Saldo Awal menggeser semua saldo akun itu dengan selisih yang sama. |
+| **Ubah** | Nama, tipe, Saldo Awal, dan penanda akun tabungan. Mengubah Saldo Awal menggeser semua saldo akun itu dengan selisih yang sama. |
 | **Arsipkan** | Hanya bila saldo akun **0** dan tidak ada Safe-Pay pending. Kalau masih ada saldo, transfer dulu ke akun lain. Akun terarsip tidak muncul di pilihan transaksi baru, tapi riwayatnya tetap. |
 | **Hapus** | Hanya untuk akun yang belum pernah punya transaksi. |
 | **Pulihkan** | Akun terarsip bisa dipulihkan dari bagian *Diarsipkan*. |
+
+**Akun tabungan**: centang *Akun tabungan* saat menambah atau mengubah akun. Saldonya tetap masuk Total
+Saldo, tapi tidak dihitung di Saldo Tersedia dan Maks per hari. Dana yang dikunci Safe-Pay di akun itu
+tetap tampil sebagai Dana Terkunci.
 
 Saldo boleh minus; kartunya akan menampilkan peringatan *Saldo di bawah nol*.
 
@@ -175,18 +182,25 @@ gaji +8jt #gaji @bca 25/11
 
 ## 7. Safe-Pay
 
-Safe-Pay mengunci uang untuk tagihan yang belum dibayar (kos, tiket, cicilan). Uangnya tetap di akun,
+Safe-Pay mengunci uang untuk tagihan yang belum dibayar (kos, tiket, cicilan) atau untuk
+tabungan yang belum dipindahkan. Uangnya tetap di akun,
 tapi **tidak dihitung di Saldo Tersedia** dan **belum menjadi transaksi**.
 
 - **Membuat**: lewat menu **Safe-Pay → Tambah Safe-Pay**, atau centang *Safe-Pay* di form transaksi.
-  Isi nominal, akun, kategori pengeluaran, Due Date (opsional), dan catatan. Nominal tidak boleh
+  Pilih **Pengeluaran** (isi kategori) atau **Transfer** (isi akun tujuan), lalu nominal, akun, Due Date
+  (opsional), dan catatan. Nominal tidak boleh
   melebihi Saldo Tersedia akun itu.
 - **Halaman Safe-Pay**: total Dana Terkunci dan tab **Pending / Selesai / Batal**. Safe-Pay yang lewat
   Due Date ditandai merah.
 - **Settle**: saat tagihan dibayar, klik **Settle**. Nominal dan tanggal bayar boleh disesuaikan;
-  selisihnya kembali ke Saldo Tersedia. Hasilnya menjadi transaksi Pengeluaran.
+  selisihnya kembali ke Saldo Tersedia. Hasilnya menjadi transaksi Pengeluaran, atau
+  Transfer bila Safe-Pay-nya punya akun tujuan.
 - **Ubah**: nominal, akun, kategori, catatan, dan Due Date selama masih Pending.
 - **Batalkan**: tidak mencatat transaksi; dana kembali ke Saldo Tersedia.
+
+**Cadangan nabung**: mau menabung tapi berjaga-jaga uangnya terpakai? Buat Safe-Pay **Transfer** ke akun
+tabungan. Saat jadi ditabung, klik **Settle**; kurangi nominalnya kalau sebagian sudah terpakai. Kalau
+terpakai semua, klik **Batalkan**.
 
 ## 8. Transaksi berulang
 
@@ -235,13 +249,16 @@ Budget adalah batas pengeluaran per kategori yang **berlaku di setiap Cycle** (d
 Ringkasan dalam satu layar:
 
 - **Total Saldo, Saldo Tersedia, Dana Terkunci**: tombol mata di sebelah *Saldo Tersedia*
-  menyembunyikan ketiganya.
+  menyembunyikan ketiganya. **Tabungan** ikut tampil bila ada akun tabungan.
 - **Maks per hari**: di bawah Saldo Tersedia, yaitu Saldo Tersedia dibagi sisa hari Cycle (hari ini
   ikut dihitung), dibulatkan ke bawah. Ini batas belanja harian supaya saldo cukup sampai gajian.
   Bila Saldo Tersedia nol atau minus, angkanya Rp 0.
 - **Grafik gajian ke gajian**: batang merah adalah belanja tiap hari yang lewat, batang pucat adalah
   jatah per hari yang tersisa, dan koin emas menandai Safe-Pay yang jatuh tempo. Klik hari yang sudah
   lewat untuk membuka transaksinya.
+- **Nabung**: jumlah yang sudah ditransfer ke akun tabungan di Cycle ini, dikurangi yang ditarik lagi.
+  Kalau belum ada, muncul pengingat *Kamu belum nabung di Cycle ini*. Cadangan di Safe-Pay ditampilkan
+  terpisah karena belum benar-benar ditabung.
 - **Hari ini**: pemasukan, pengeluaran, dan transaksi hari ini.
 - **Cycle ini**: pemasukan dan pengeluaran Cycle berjalan, hari ke berapa, hitung mundur ke Cycle
   berikutnya, dan selisihnya.
@@ -312,6 +329,10 @@ Versi aplikasi tertera di bagian paling bawah halaman Pengaturan.
 **Kenapa Transfer tidak dihitung di pemasukan/pengeluaran?**
 Transfer hanya memindahkan uang antar akunmu sendiri, jadi total uangmu tidak berubah. Biaya admin
 transfer tetap dihitung sebagai pengeluaran.
+
+**Apakah nabung termasuk pengeluaran?**
+Tidak. Catat sebagai Transfer ke akun yang ditandai *Akun tabungan*. Total Saldo tidak berubah, tapi
+Saldo Tersedia dan Maks per hari berkurang.
 
 **Apa beda Saldo Akun dan Saldo Tersedia?**
 Saldo Akun adalah uang yang benar-benar ada di akun. Saldo Tersedia adalah Saldo Akun dikurangi dana

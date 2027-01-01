@@ -43,6 +43,7 @@ Satu baris per user, dibuat otomatis oleh trigger `on_auth_user_created`.
 | `name` | 1–60 karakter |
 | `type` | `bank` / `cash` / `ewallet` / `other` |
 | `initial_balance` | bigint, boleh minus |
+| `is_savings` | akun tabungan, default `false`; dikecualikan dari jumlah Saldo Tersedia di aplikasi (`src/lib/balances.ts`), bukan di view |
 | `archived_at` | null = aktif |
 
 ### `categories`
@@ -73,7 +74,9 @@ Satu baris per user, dibuat otomatis oleh trigger `on_auth_user_created`.
 
 | Kolom | Keterangan |
 | --- | --- |
-| `account_id`, `category_id` | kategori harus expense |
+| `account_id` | akun yang dananya dikunci |
+| `category_id` | kategori expense; null bila untuk transfer |
+| `to_account_id` | akun tujuan bila untuk transfer; tepat salah satu dari `category_id` / `to_account_id` terisi, dan ≠ `account_id` |
 | `amount` | nominal yang dikunci |
 | `note`, `due_date` | opsional |
 | `status` | `pending` / `settled` / `cancelled` |

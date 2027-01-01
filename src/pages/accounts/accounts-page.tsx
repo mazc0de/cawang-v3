@@ -24,6 +24,7 @@ import {
   useDeleteAccount,
   useSetAccountArchived,
 } from '@/features/accounts/queries'
+import { summarizeBalances } from '@/lib/balances'
 import type { Account, AccountBalance } from '@/lib/database'
 import { errorMessage } from '@/lib/errors'
 import { AmountToggle } from '@/components/amount-toggle'
@@ -61,11 +62,11 @@ function AccountRow({
       </span>
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-base font-semibold">{account.name}</h3>
-        <p className="text-[13px] text-muted-foreground">{t(`accountTypes.${account.type}`)}</p>
+        <p className="text-[13px] text-muted-foreground">{t(`accountTypes.${account.type}`)}{account.is_savings && `, ${t('money.savings').toLocaleLowerCase()}`}</p>
       </div>
       {/* On phones the figures take their own line under the name. */}
       <div className="order-last w-full pl-13 md:order-none md:w-auto md:pl-0 md:text-right">
-        <p className="text-[13px] text-muted-foreground">{t('money.availableBalance')}</p>
+        <p className="text-[13px] text-muted-foreground">{account.is_savings ? t('money.savings') : t('money.availableBalance')}</p>
         <Money amount={available} privacyKey={privacyKey} tone={available < 0 && !isHidden(privacyKey) ? 'expense' : 'default'} className="figure block text-[1.75rem] leading-8" />
         <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground md:justify-end">
           {locked > 0 && (
@@ -128,16 +129,8 @@ export function AccountsPage() {
   const all = accounts.data ?? []
   const active = all.filter((account) => !account.archived_at)
   const archived = all.filter((account) => account.archived_at)
-  const totals = active.reduce(
-    (sum, account) => {
-      const balance = balances?.get(account.id)
-      return {
-        total: sum.total + (balance?.balance ?? account.initial_balance),
-        locked: sum.locked + (balance?.locked_funds ?? 0),
-      }
-    },
-    { total: 0, locked: 0 },
-  )
+  const totals = summarizeBalances(active, balances)
+  const hasSavings = active.some((account) => account.is_savings)
 
   const archive = (account: Account, value: boolean) =>
     setArchived.mutate(
@@ -173,11 +166,16 @@ export function AccountsPage() {
           {accounts.isPending ? <Skeleton className="h-14 w-56" /> : <Money amount={totals.total} privacyKey="summary" />}
         </Stat>
         <Stat label={t('money.availableBalance')}>
-          <Money amount={totals.total - totals.locked} privacyKey="summary" />
+          <Money amount={totals.available} privacyKey="summary" />
         </Stat>
         <Stat label={t('money.lockedFunds')}>
           <Money amount={totals.locked} privacyKey="summary" tone={totals.locked ? 'locked' : 'muted'} />
         </Stat>
+        {hasSavings && (
+          <Stat label={t('money.savings')}>
+            <Money amount={totals.savings} privacyKey="summary" />
+          </Stat>
+        )}
       </section>
 
       <Section className="mt-12" title={t('accounts.activeHeading', { count: active.length })}>
