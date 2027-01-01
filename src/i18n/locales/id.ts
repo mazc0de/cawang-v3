@@ -68,6 +68,7 @@ export const id: Messages = {
     lockedFunds: 'Dana Terkunci',
     initialBalance: 'Saldo Awal',
     accountBalance: 'Saldo Akun',
+    savings: 'Tabungan',
   },
   validation: {
     overAvailable: 'Saldo tersedia di akun ini hanya {{amount}}',
@@ -320,6 +321,8 @@ export const id: Messages = {
     editTitle: 'Ubah akun',
     initialBalanceEditHint: 'Mengubahnya menggeser semua saldo akun ini dengan selisih yang sama.',
     negativeWarning: 'Saldo di bawah nol',
+    savingsCheckbox: 'Akun tabungan',
+    savingsHint: 'Tetap masuk Total Saldo, tapi tidak dihitung di Saldo Tersedia dan batas belanja harian.',
     archived: '{{name}} diarsipkan.',
     restored: '{{name}} dipulihkan.',
     deleteTitle: 'Hapus {{name}}?',

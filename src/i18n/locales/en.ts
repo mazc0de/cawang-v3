@@ -67,6 +67,7 @@ export const en = {
     lockedFunds: 'Locked Funds',
     initialBalance: 'Initial Balance',
     accountBalance: 'Account Balance',
+    savings: 'Savings',
   },
   validation: {
     overAvailable: 'Only {{amount}} is available in this account',
@@ -320,6 +321,8 @@ export const en = {
     editTitle: 'Edit account',
     initialBalanceEditHint: 'Changing it shifts every balance of this account by the same amount.',
     negativeWarning: 'Balance is below zero',
+    savingsCheckbox: 'Savings account',
+    savingsHint: 'Stays in Total Balance, but is left out of Available Balance and the daily limit.',
     archived: '{{name}} archived.',
     restored: '{{name}} restored.',
     deleteTitle: 'Delete {{name}}?',

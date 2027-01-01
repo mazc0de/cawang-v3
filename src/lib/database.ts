@@ -26,6 +26,8 @@ export interface Account {
   name: string
   type: AccountType
   initial_balance: number
+  /** Missing until schema.sql is re-run with the savings column. */
+  is_savings?: boolean
   archived_at: string | null
   created_at: string
   updated_at: string

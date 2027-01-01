@@ -8,7 +8,8 @@ import { AmountInput } from '@/components/amount-input'
 import { FormFieldError } from '@/components/form-error'
 import { SegmentedControl } from '@/components/segmented-control'
 import { Button } from '@/components/ui/button'
-import { Field, FieldDescription, FieldGroup, FieldLabel, FieldTitle } from '@/components/ui/field'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldTitle } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { type Account, ACCOUNT_TYPES, type AccountType } from '@/lib/database'
 import { errorMessage } from '@/lib/errors'
@@ -21,10 +22,11 @@ const schema = z.object({
   name: z.string().trim().min(1, 'validation.required').max(NAME_MAX, 'validation.nameTooLong'),
   type: z.enum(ACCOUNT_TYPES),
   initial_balance: z.number('validation.amountInvalid').int(),
+  is_savings: z.boolean(),
 })
 type Values = z.infer<typeof schema>
 
-const blank: Values = { name: '', type: 'bank', initial_balance: 0 }
+const blank: Values = { name: '', type: 'bank', initial_balance: 0, is_savings: false }
 
 interface AccountFormProps {
   /** Edit this Account; without it the form adds a new one and clears itself for the next. */
@@ -38,7 +40,14 @@ export function AccountForm({ account, onSaved }: AccountFormProps) {
   const updateAccount = useUpdateAccount()
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: account ? { name: account.name, type: account.type, initial_balance: account.initial_balance } : blank,
+    defaultValues: account
+      ? {
+          name: account.name,
+          type: account.type,
+          initial_balance: account.initial_balance,
+          is_savings: account.is_savings ?? false,
+        }
+      : blank,
   })
   const { errors, isSubmitting } = form.formState
 
@@ -110,6 +119,24 @@ export function AccountForm({ account, onSaved }: AccountFormProps) {
           <FieldDescription id="initial-balance-hint">
             {account ? t('accounts.initialBalanceEditHint') : t('onboarding.initialBalanceHint')}
           </FieldDescription>
+        </Field>
+        <Field orientation="horizontal">
+          <Controller
+            control={form.control}
+            name="is_savings"
+            render={({ field }) => (
+              <Checkbox
+                id="account-savings"
+                aria-describedby="account-savings-hint"
+                checked={field.value}
+                onCheckedChange={(checked) => field.onChange(checked === true)}
+              />
+            )}
+          />
+          <FieldContent>
+            <FieldLabel htmlFor="account-savings">{t('accounts.savingsCheckbox')}</FieldLabel>
+            <FieldDescription id="account-savings-hint">{t('accounts.savingsHint')}</FieldDescription>
+          </FieldContent>
         </Field>
         {account ? (
           <Button type="submit" disabled={isSubmitting} className="self-end">

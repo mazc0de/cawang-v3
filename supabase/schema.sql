@@ -47,6 +47,11 @@ create table if not exists public.accounts (
   unique (user_id, id)
 );
 
+-- Added after v1 launch: money set aside. Counted in Total Balance, left out of the summed
+-- Available Balance and the daily allowance.
+alter table public.accounts
+  add column if not exists is_savings boolean not null default false;
+
 create table if not exists public.categories (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,

@@ -3,10 +3,11 @@ import { Money } from '@/components/money'
 import { useAmountVisibility } from '@/providers/amount-visibility'
 import { useAccountBalances, useActiveAccounts } from './queries'
 
-/** Available Balance per active Account; a negative one is the only red figure. */
+/** Available Balance per active Account, savings left out; a negative one is the only red figure. */
 export function AvailableBalanceList({ className }: { className?: string }) {
   const { t } = useTranslation()
-  const { data: accounts = [] } = useActiveAccounts()
+  const { data: active = [] } = useActiveAccounts()
+  const accounts = active.filter((account) => !account.is_savings)
   const { data: balances } = useAccountBalances()
   const { isHidden } = useAmountVisibility()
   return (

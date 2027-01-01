@@ -38,6 +38,7 @@ export interface AccountInput {
   name: string
   type: AccountType
   initial_balance: number
+  is_savings: boolean
 }
 
 function useInvalidateAccounts() {

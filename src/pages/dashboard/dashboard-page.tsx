@@ -19,10 +19,12 @@ import { useSafePays } from '@/features/safe-pay/queries'
 import { useLookups } from '@/features/transactions/lookups'
 import { TransactionRow } from '@/features/transactions/transaction-row'
 import { currentLanguage } from '@/i18n'
+import { summarizeBalances } from '@/lib/balances'
 import { dailyAllowance, daysUntilNextCycle } from '@/lib/cycle'
 import type { Transaction } from '@/lib/database'
 import { diffInDays, zonedParts } from '@/lib/dates'
 import { formatCycleRange } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { useAmountVisibility } from '@/providers/amount-visibility'
 
 const TODAY_ROWS = 5
@@ -56,18 +58,9 @@ export function DashboardPage() {
   const safePays = useSafePays()
   const { isHidden } = useAmountVisibility()
 
-  const balance = (accounts.data ?? []).reduce(
-    (sum, account) => {
-      const row = balances?.get(account.id)
-      return {
-        total: sum.total + (row?.balance ?? account.initial_balance),
-        locked: sum.locked + (row?.locked_funds ?? 0),
-      }
-    },
-    { total: 0, locked: 0 },
-  )
-
-  const available = balance.total - balance.locked
+  const balance = summarizeBalances(accounts.data ?? [], balances)
+  const hasSavings = (accounts.data ?? []).some((account) => account.is_savings)
+  const available = balance.available
   const cycleRows = cycleTransactions.data ?? []
   const todayRows = cycleRows.filter((row) => zonedParts(row.occurred_at, timezone).date === today).reverse()
   const todayTotals = totalsOf(todayRows)
@@ -124,7 +117,7 @@ export function DashboardPage() {
             </section>
 
             <div className="flex flex-col gap-4 lg:items-end">
-              <dl className="grid grid-cols-2 gap-x-8">
+              <dl className={cn('grid grid-cols-2 gap-x-8 gap-y-3', hasSavings && 'sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3')}>
                 <div>
                   <dt className="flex h-6 items-center text-sm text-muted-foreground">{t('money.totalBalance')}</dt>
                   <dd>
@@ -142,6 +135,14 @@ export function DashboardPage() {
                     <Money amount={balance.locked} privacyKey="summary" tone={balance.locked ? 'locked' : 'muted'} className="figure text-2xl" />
                   </dd>
                 </div>
+                {hasSavings && (
+                  <div>
+                    <dt className="flex h-6 items-center text-sm text-muted-foreground">{t('money.savings')}</dt>
+                    <dd>
+                      <Money amount={balance.savings} privacyKey="summary" className="figure text-2xl" />
+                    </dd>
+                  </div>
+                )}
               </dl>
               <Button asChild size="lg" className="hidden lg:inline-flex">
                 <Link to="/transactions?new=1">
