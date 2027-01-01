@@ -18,7 +18,10 @@ export const router = createBrowserRouter([
     hydrateFallbackElement: <FullScreenLoader />,
     element: <Outlet />,
     children: [
-      { path: '/', lazy: page(() => import('@/pages/landing/landing-page'), 'LandingPage') },
+      {
+        element: <GuestOnly />,
+        children: [{ path: '/', lazy: page(() => import('@/pages/landing/landing-page'), 'LandingPage') }],
+      },
       {
         element: <AuthLayout />,
         children: [

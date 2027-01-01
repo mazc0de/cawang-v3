@@ -122,7 +122,6 @@ export const id: Messages = {
     register: 'Daftar gratis',
     login: 'Masuk',
     registerShort: 'Daftar',
-    openDashboard: 'Buka Dasbor',
     nav: { features: 'Fitur' },
     hero: {
       title: 'Tahu uang yang bisa kamu pakai sampai gajian.',

@@ -121,7 +121,6 @@ export const en = {
     register: 'Sign up free',
     login: 'Sign in',
     registerShort: 'Sign up',
-    openDashboard: 'Open Dashboard',
     nav: { features: 'Features' },
     hero: {
       title: 'Know what you can spend until your next payday.',

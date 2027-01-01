@@ -21,7 +21,6 @@ import { formatCycleRange } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { APP_VERSION_LABEL } from '@/lib/version'
 import { AlwaysShowAmounts } from '@/providers/amount-visibility'
-import { useAuth } from '@/providers/auth-provider'
 
 // Sample money for the page's live examples. Labelled as made up wherever it shows.
 const SAMPLE_TOTAL = 4_780_000
@@ -38,19 +37,9 @@ const NO_DATES: ReadonlySet<IsoDate> = new Set()
 const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone
 const COPYRIGHT_YEAR = new Date().getFullYear()
 
-/** Sign-up and sign-in, or the way back in for someone already signed in. */
+/** Sign-up and sign-in. */
 function Actions({ className }: { className?: string }) {
   const { t } = useTranslation()
-  const { session } = useAuth()
-  if (session) {
-    return (
-      <div className={className}>
-        <Button asChild size="lg" className="h-12 px-6 text-base">
-          <Link to="/dashboard">{t('landing.openDashboard')}</Link>
-        </Button>
-      </div>
-    )
-  }
   return (
     <div className={cn('flex flex-wrap items-center gap-3', className)}>
       <Button asChild size="lg" className="h-12 px-6 text-base">
@@ -65,7 +54,6 @@ function Actions({ className }: { className?: string }) {
 
 function Header() {
   const { t } = useTranslation()
-  const { session } = useAuth()
   return (
     <header className="shell">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-2 px-4 sm:h-20 sm:px-6 lg:px-10">
@@ -78,23 +66,15 @@ function Header() {
           </a>
           <LanguageSwitch />
           <ThemeToggle />
-          {session ? (
-            <Button asChild size="sm" className="ml-1">
-              <Link to="/dashboard">{t('landing.openDashboard')}</Link>
-            </Button>
-          ) : (
-            <>
-              <Link to="/login" className="hidden rounded-full px-3 py-2 text-sm font-semibold hover:bg-muted sm:inline-block">
-                {t('landing.login')}
-              </Link>
-              <Button asChild size="sm" className="ml-1">
-                <Link to="/register">
-                  <span className="sm:hidden">{t('landing.registerShort')}</span>
-                  <span className="hidden sm:inline">{t('landing.register')}</span>
-                </Link>
-              </Button>
-            </>
-          )}
+          <Link to="/login" className="hidden rounded-full px-3 py-2 text-sm font-semibold hover:bg-muted sm:inline-block">
+            {t('landing.login')}
+          </Link>
+          <Button asChild size="sm" className="ml-1">
+            <Link to="/register">
+              <span className="sm:hidden">{t('landing.registerShort')}</span>
+              <span className="hidden sm:inline">{t('landing.register')}</span>
+            </Link>
+          </Button>
         </nav>
       </div>
     </header>
@@ -335,7 +315,6 @@ function FeatureList() {
 /** The page ends where the strip does: at payday's solid violet wall. */
 function Closing() {
   const { t } = useTranslation()
-  const { session } = useAuth()
   const onDock = 'h-12 bg-[#d9c7fa] px-6 text-base text-[#21112f] hover:bg-white'
   return (
     <section aria-labelledby="cta-title" className="bg-dock text-dock-foreground">
@@ -347,25 +326,17 @@ function Closing() {
           <p className="mt-5 max-w-[52ch] text-[17px] text-dock-muted">{t('landing.cta.body')}</p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-3">
-          {session ? (
-            <Button asChild size="lg" className={onDock}>
-              <Link to="/dashboard">{t('landing.openDashboard')}</Link>
-            </Button>
-          ) : (
-            <>
-              <Button asChild size="lg" className={onDock}>
-                <Link to="/register">{t('landing.register')}</Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="h-12 border-white/40 px-6 text-base text-dock-foreground hover:bg-white/10 hover:text-dock-foreground"
-              >
-                <Link to="/login">{t('landing.login')}</Link>
-              </Button>
-            </>
-          )}
+          <Button asChild size="lg" className={onDock}>
+            <Link to="/register">{t('landing.register')}</Link>
+          </Button>
+          <Button
+            asChild
+            size="lg"
+            variant="outline"
+            className="h-12 border-white/40 px-6 text-base text-dock-foreground hover:bg-white/10 hover:text-dock-foreground"
+          >
+            <Link to="/login">{t('landing.login')}</Link>
+          </Button>
         </div>
       </div>
     </section>
