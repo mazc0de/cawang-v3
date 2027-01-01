@@ -17,7 +17,7 @@ export function useSafePays() {
   })
 }
 
-/** The Expense Transactions created by Settle, keyed by id, for the Settled tab. */
+/** The Transactions created by Settle, keyed by id, for the Settled tab. */
 export function useSettlementTransactions(ids: string[]) {
   return useQuery({
     queryKey: [...safePaysKey, 'settlements', ids],
@@ -43,7 +43,9 @@ function useInvalidate() {
 export interface SafePayInput {
   id?: string
   account_id: string
-  category_id: string
+  /** Exactly one of these two: a Transfer's destination or an Expense's Category. */
+  to_account_id: string | null
+  category_id: string | null
   amount: number
   note: string
   due_date: string | null

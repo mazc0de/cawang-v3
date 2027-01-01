@@ -7,13 +7,13 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { useCurrentProfile } from '@/features/profile/queries'
-import type { SafePay } from '@/lib/database'
+import { type SafePay, safePayType } from '@/lib/database'
 import { todayIn, zonedParts, zonedTimestamp } from '@/lib/dates'
 import { errorMessage } from '@/lib/errors'
 import { formatIDR } from '@/lib/format'
 import { useSettleSafePay } from './queries'
 
-/** Settle: the Safe-Pay becomes an Expense; the amount and date may differ from what was locked. */
+/** Settle: the Safe-Pay becomes an Expense or a Transfer; the amount and date may differ from what was locked. */
 export function SettleDialog({ safePay, onOpenChange }: { safePay: SafePay | null; onOpenChange: (open: boolean) => void }) {
   const { t } = useTranslation()
   return (
@@ -21,7 +21,7 @@ export function SettleDialog({ safePay, onOpenChange }: { safePay: SafePay | nul
       <DialogContent className="sm:max-w-md sm:p-6">
         <DialogHeader>
           <DialogTitle>{t('safePay.settleTitle')}</DialogTitle>
-          <DialogDescription>{t('safePay.settleDescription')}</DialogDescription>
+          <DialogDescription>{safePay && safePayType(safePay) === 'transfer' ? t('safePay.settleDescriptionTransfer') : t('safePay.settleDescription')}</DialogDescription>
         </DialogHeader>
         {safePay && <SettleForm key={safePay.id} safePay={safePay} onDone={() => onOpenChange(false)} />}
       </DialogContent>
@@ -34,6 +34,7 @@ function SettleForm({ safePay, onDone }: { safePay: SafePay; onDone: () => void 
   const profile = useCurrentProfile()
   const today = todayIn(profile.timezone)
   const settle = useSettleSafePay()
+  const isTransfer = safePayType(safePay) === 'transfer'
   const [amount, setAmount] = useState<number | null>(safePay.amount)
   const [date, setDate] = useState(today)
   const difference = amount === null ? 0 : safePay.amount - amount
@@ -48,7 +49,7 @@ function SettleForm({ safePay, onDone }: { safePay: SafePay; onDone: () => void 
         const time = date === today ? zonedParts(new Date().toISOString(), profile.timezone).time : '12:00'
         try {
           await settle.mutateAsync({ id: safePay.id, amount: amount!, occurredAt: zonedTimestamp(date, time, profile.timezone) })
-          toast.success(t('safePay.settled'))
+          toast.success(isTransfer ? t('safePay.settledTransfer') : t('safePay.settled'))
           onDone()
         } catch (error) {
           toast.error(errorMessage(error, t))
@@ -57,7 +58,7 @@ function SettleForm({ safePay, onDone }: { safePay: SafePay; onDone: () => void 
     >
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="settle-amount">{t('safePay.paidAmount')}</FieldLabel>
+          <FieldLabel htmlFor="settle-amount">{isTransfer ? t('safePay.transferAmount') : t('safePay.paidAmount')}</FieldLabel>
           <AmountInput id="settle-amount" className="h-12 text-lg" aria-describedby="settle-difference" value={amount} onChange={setAmount} />
           <FieldDescription id="settle-difference">
             {difference > 0
@@ -68,7 +69,7 @@ function SettleForm({ safePay, onDone }: { safePay: SafePay; onDone: () => void 
           </FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor="settle-date">{t('safePay.paidOn')}</FieldLabel>
+          <FieldLabel htmlFor="settle-date">{isTransfer ? t('safePay.transferOn') : t('safePay.paidOn')}</FieldLabel>
           <DatePicker id="settle-date" max={today} value={date} onChange={setDate} />
         </Field>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

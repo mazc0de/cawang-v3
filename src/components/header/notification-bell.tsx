@@ -8,8 +8,9 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useDismissNotification, useNotifications } from '@/features/notifications/queries'
 import { templateTitle } from '@/features/recurring/pending-list'
-import { useLookups } from '@/features/transactions/lookups'
+import { recordTitle, useLookups } from '@/features/transactions/lookups'
 import { currentLanguage } from '@/i18n'
+import { safePayType } from '@/lib/database'
 import { diffInDays } from '@/lib/dates'
 import { errorMessage } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
@@ -86,7 +87,7 @@ export function NotificationBell() {
                   return (
                     <li key={item.id} className="flex items-center justify-between gap-3 text-sm">
                       <span className="min-w-0 truncate">
-                        {item.note || lookups.categories.get(item.category_id)?.name}
+                        {item.note || recordTitle({ ...item, type: safePayType(item) }, lookups)}
                         <span className={late > 0 ? 'text-expense' : 'text-locked'}>
                           {' · '}
                           {late > 0 ? t('safePay.overdue', { count: late }) : t('safePay.dueToday')}

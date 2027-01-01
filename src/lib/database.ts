@@ -76,11 +76,20 @@ export interface Transaction {
 
 export type SafePayStatus = 'pending' | 'settled' | 'cancelled'
 
+/** What a Safe-Pay becomes when it is settled. */
+export type SafePayType = 'expense' | 'transfer'
+
+export function safePayType(safePay: Pick<SafePay, 'to_account_id'>): SafePayType {
+  return safePay.to_account_id ? 'transfer' : 'expense'
+}
+
 export interface SafePay {
   id: string
   user_id: string
   account_id: string
-  category_id: string
+  /** Set when the money is held for a Transfer; the Safe-Pay then has no Category. */
+  to_account_id: string | null
+  category_id: string | null
   amount: number
   note: string | null
   due_date: string | null

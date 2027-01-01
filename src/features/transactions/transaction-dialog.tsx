@@ -198,8 +198,11 @@ function TransactionForm({ transaction, adminFee, defaultDate, onDone }: Transac
 
   const toggleExtra = (value: Extra, checked: boolean) => {
     form.setValue('extra', checked ? value : 'none')
-    // A Safe-Pay is always an Expense.
-    if (checked && value === 'safe_pay') form.setValue('type', 'expense')
+    // A Safe-Pay holds money that will leave the account, so never Income.
+    if (checked && value === 'safe_pay' && type === 'income') {
+      form.setValue('type', 'expense')
+      form.setValue('category_id', '')
+    }
   }
 
   const onSubmit = form.handleSubmit(async (values) => {
@@ -213,7 +216,8 @@ function TransactionForm({ transaction, adminFee, defaultDate, onDone }: Transac
         }
         await saveSafePay.mutateAsync({
           account_id: values.account_id,
-          category_id: values.category_id,
+          to_account_id: isTransferValue ? values.to_account_id : null,
+          category_id: isTransferValue ? null : values.category_id,
           amount: values.amount,
           note: values.note,
           due_date: values.due_date || null,
@@ -272,27 +276,23 @@ function TransactionForm({ transaction, adminFee, defaultDate, onDone }: Transac
     <>
       <form onSubmit={onSubmit} noValidate className="grid gap-6 md:grid-cols-[minmax(0,1fr)_260px]">
         <FieldGroup>
-          {isSafePay ? (
-            <p className="flex h-11 items-center rounded-xl bg-locked-soft px-4 text-sm text-locked">{t('safePay.formTypeNote')}</p>
-          ) : (
-            <Controller
-              control={form.control}
-              name="type"
-              render={({ field }) => (
-                <SegmentedControl<TransactionType>
-                  label={t('transactions.type')}
-                  value={field.value}
-                  onChange={(next) => {
-                    field.onChange(next)
-                    // A Category belongs to Income or Expense; drop it when the type changes.
-                    if (next !== field.value) form.setValue('category_id', '')
-                  }}
-                  className="w-full"
-                  options={TRANSACTION_TYPES.map((value) => ({ value, label: t(`transactionTypes.${value}`) }))}
-                />
-              )}
-            />
-          )}
+          <Controller
+            control={form.control}
+            name="type"
+            render={({ field }) => (
+              <SegmentedControl<TransactionType>
+                label={t('transactions.type')}
+                value={field.value}
+                onChange={(next) => {
+                  field.onChange(next)
+                  // A Category belongs to Income or Expense; drop it when the type changes.
+                  if (next !== field.value) form.setValue('category_id', '')
+                }}
+                className="w-full"
+                options={TRANSACTION_TYPES.filter((value) => !isSafePay || value !== 'income').map((value) => ({ value, label: t(`transactionTypes.${value}`) }))}
+              />
+            )}
+          />
 
           <Field data-invalid={Boolean(errors.amount)}>
             <div className="flex items-center justify-between">
@@ -386,19 +386,21 @@ function TransactionForm({ transaction, adminFee, defaultDate, onDone }: Transac
                 {accountField('account_id', t('transactions.fromAccount'))}
                 {accountField('to_account_id', t('transactions.toAccount'))}
               </div>
-              <Field>
-                <FieldLabel htmlFor="admin-fee">
-                  {t('transactions.adminFee')} {optional}
-                </FieldLabel>
-                <Controller
-                  control={form.control}
-                  name="admin_fee"
-                  render={({ field }) => (
-                    <AmountInput id="admin-fee" aria-describedby="admin-fee-hint" value={field.value} onChange={field.onChange} />
-                  )}
-                />
-                <FieldDescription id="admin-fee-hint">{t('transactions.adminFeeHint')}</FieldDescription>
-              </Field>
+              {!isSafePay && (
+                <Field>
+                  <FieldLabel htmlFor="admin-fee">
+                    {t('transactions.adminFee')} {optional}
+                  </FieldLabel>
+                  <Controller
+                    control={form.control}
+                    name="admin_fee"
+                    render={({ field }) => (
+                      <AmountInput id="admin-fee" aria-describedby="admin-fee-hint" value={field.value} onChange={field.onChange} />
+                    )}
+                  />
+                  <FieldDescription id="admin-fee-hint">{t('transactions.adminFeeHint')}</FieldDescription>
+                </Field>
+              )}
             </>
           ) : (
             <>
@@ -455,7 +457,7 @@ function TransactionForm({ transaction, adminFee, defaultDate, onDone }: Transac
                   onCheckedChange={(checked) => toggleExtra('safe_pay', checked === true)}
                 />
                 <FieldContent>
-                  <FieldLabel htmlFor="extra-safe-pay">{t('safePay.checkbox')}</FieldLabel>
+                  <FieldLabel htmlFor="extra-safe-pay">{type === 'transfer' ? t('safePay.checkboxTransfer') : t('safePay.checkbox')}</FieldLabel>
                   <FieldDescription>{t('safePay.checkboxHint')}</FieldDescription>
                 </FieldContent>
               </Field>

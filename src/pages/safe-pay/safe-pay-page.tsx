@@ -22,7 +22,7 @@ import { SettleDialog } from '@/features/safe-pay/settle-dialog'
 import { recordTitle, useLookups } from '@/features/transactions/lookups'
 import { RecordTile } from '@/features/transactions/record-tile'
 import { currentLanguage } from '@/i18n'
-import type { SafePay, SafePayStatus } from '@/lib/database'
+import { type SafePay, type SafePayStatus, safePayType } from '@/lib/database'
 import { diffInDays, todayIn, zonedParts } from '@/lib/dates'
 import { errorMessage } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
@@ -59,11 +59,21 @@ export function SafePayPage() {
   const settlements = useSettlementTransactions(settled.map((item) => item.transaction_id!).filter(Boolean))
   const rows = tab === 'pending' ? pending : byStatus(tab)
 
-  const describe = (item: SafePay) => ({
-    title: item.note || recordTitle({ type: 'expense', account_id: item.account_id, to_account_id: null, category_id: item.category_id }, lookups),
-    account: lookups.accounts.get(item.account_id)?.name ?? '—',
-    category: lookups.categories.get(item.category_id)?.name,
-  })
+  const describe = (item: SafePay) => {
+    const type = safePayType(item)
+    // A Category, or "BCA → Tabungan" for a Transfer.
+    const target = recordTitle({ ...item, type }, lookups)
+    return {
+      type,
+      title: item.note || target,
+      details: [
+        item.note ? target : null,
+        type === 'transfer' ? t('transactionTypes.transfer') : (lookups.accounts.get(item.account_id)?.name ?? '—'),
+      ]
+        .filter(Boolean)
+        .join(', '),
+    }
+  }
 
   return (
     <>
@@ -128,7 +138,7 @@ export function SafePayPage() {
         ) : (
           <ul className="-mx-2 mt-4 border-b">
             {rows.map((item) => {
-              const { title, account, category } = describe(item)
+              const { type, title, details } = describe(item)
               const isOverdue = item.status === 'pending' && item.due_date !== null && item.due_date < today
               const settlement = item.transaction_id ? settlements.data?.get(item.transaction_id) : undefined
               return (
@@ -136,11 +146,11 @@ export function SafePayPage() {
                   key={item.id}
                   className={cn('list-row flex-wrap sm:flex-nowrap', isOverdue && 'bg-expense-soft')}
                 >
-                  <RecordTile type="expense" categoryId={item.category_id} lookups={lookups} />
+                  <RecordTile type={type} categoryId={item.category_id} lookups={lookups} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[15px] font-semibold">{title}</p>
                     <p className="text-[13px] text-muted-foreground">
-                      {[item.note ? category : null, account].filter(Boolean).join(', ')}
+                      {details}
                       {', '}
                       {item.status === 'pending' ? (
                         item.due_date ? (
@@ -162,7 +172,7 @@ export function SafePayPage() {
                   <div className="text-right">
                     {item.status === 'settled' && settlement ? (
                       <>
-                        <Money amount={settlement.amount} tone="expense" signed className="figure block text-lg" />
+                        <Money amount={settlement.amount} tone={type} signed={type === 'expense'} className="figure block text-lg" />
                         {settlement.amount !== item.amount && (
                           <span className="num text-xs text-muted-foreground">
                             {t('safePay.lockedWasShort')} <Money amount={item.amount} />

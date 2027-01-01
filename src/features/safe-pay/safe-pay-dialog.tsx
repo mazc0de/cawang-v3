@@ -6,13 +6,14 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 import { AmountInput } from '@/components/amount-input'
 import { FormFieldError } from '@/components/form-error'
+import { SegmentedControl } from '@/components/segmented-control'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { useAccountBalances, useActiveAccounts } from '@/features/accounts/queries'
 import { AccountSelect, CategorySelect } from '@/features/transactions/pickers'
-import type { SafePay } from '@/lib/database'
+import { type SafePay, safePayType, type SafePayType } from '@/lib/database'
 import { errorMessage } from '@/lib/errors'
 import { useSaveSafePay } from './queries'
 import { useMaskedFormat } from '@/providers/amount-visibility'
@@ -21,13 +22,23 @@ import { AmountPresets } from '@/components/amount-presets'
 import { presetsOf } from '@/lib/amount-presets'
 import { useCurrentProfile } from '@/features/profile/queries'
 
-const schema = z.object({
-  amount: z.number('validation.amountInvalid').int().positive('validation.amountInvalid'),
-  account_id: z.string().min(1, 'validation.required'),
-  category_id: z.string().min(1, 'validation.required'),
-  note: z.string().max(500, 'validation.nameTooLong'),
-  due_date: z.string(),
-})
+const schema = z
+  .object({
+    type: z.enum(['expense', 'transfer']),
+    amount: z.number('validation.amountInvalid').int().positive('validation.amountInvalid'),
+    account_id: z.string().min(1, 'validation.required'),
+    to_account_id: z.string(),
+    category_id: z.string(),
+    note: z.string().max(500, 'validation.nameTooLong'),
+    due_date: z.string(),
+  })
+  .superRefine((value, ctx) => {
+    const issue = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message })
+    if (value.type === 'expense') {
+      if (!value.category_id) issue('category_id', 'validation.required')
+    } else if (!value.to_account_id) issue('to_account_id', 'validation.required')
+    else if (value.to_account_id === value.account_id) issue('to_account_id', 'validation.sameAccount')
+  })
 type Values = z.infer<typeof schema>
 
 interface SafePayDialogProps {
@@ -63,16 +74,27 @@ function SafePayForm({ safePay, onDone }: { safePay: SafePay | null; onDone: () 
     resolver: zodResolver(schema),
     defaultValues: safePay
       ? {
+          type: safePayType(safePay),
           amount: safePay.amount,
           account_id: safePay.account_id,
-          category_id: safePay.category_id,
+          to_account_id: safePay.to_account_id ?? '',
+          category_id: safePay.category_id ?? '',
           note: safePay.note ?? '',
           due_date: safePay.due_date ?? '',
         }
-      : { amount: null as unknown as number, account_id: accounts[0]?.id ?? '', category_id: '', note: '', due_date: '' },
+      : {
+          type: 'expense',
+          amount: null as unknown as number,
+          account_id: accounts[0]?.id ?? '',
+          to_account_id: '',
+          category_id: '',
+          note: '',
+          due_date: '',
+        },
   })
   const { errors, isSubmitting } = form.formState
-  const [accountId, amountValue] = useWatch({ control: form.control, name: ['account_id', 'amount'] })
+  const [type, accountId, amountValue] = useWatch({ control: form.control, name: ['type', 'account_id', 'amount'] })
+  const isTransfer = type === 'transfer'
   const profile = useCurrentProfile()
   const masked = useMaskedFormat(`account:${accountId}`)
   const noteField = form.register('note')
@@ -82,13 +104,19 @@ function SafePayForm({ safePay, onDone }: { safePay: SafePay | null; onDone: () 
   const available =
     reported === undefined ? undefined : reported + (safePay && safePay.account_id === accountId ? safePay.amount : 0)
 
-  const onSubmit = form.handleSubmit(async (values) => {
+  const onSubmit = form.handleSubmit(async ({ type: savedType, ...values }) => {
     if (available !== undefined && values.amount > available) {
       form.setError('amount', { message: 'validation.overAvailable' })
       return
     }
     try {
-      await save.mutateAsync({ id: safePay?.id, ...values, due_date: values.due_date || null })
+      await save.mutateAsync({
+        id: safePay?.id,
+        ...values,
+        to_account_id: savedType === 'transfer' ? values.to_account_id : null,
+        category_id: savedType === 'transfer' ? null : values.category_id,
+        due_date: values.due_date || null,
+      })
       toast.success(safePay ? t('common.saved') : t('safePay.created'))
       onDone()
     } catch (error) {
@@ -99,6 +127,19 @@ function SafePayForm({ safePay, onDone }: { safePay: SafePay | null; onDone: () 
   return (
     <form onSubmit={onSubmit} noValidate>
       <FieldGroup>
+        <Controller
+          control={form.control}
+          name="type"
+          render={({ field }) => (
+            <SegmentedControl<SafePayType>
+              label={t('transactions.type')}
+              value={field.value}
+              onChange={field.onChange}
+              className="w-full"
+              options={(['expense', 'transfer'] as const).map((value) => ({ value, label: t(`transactionTypes.${value}`) }))}
+            />
+          )}
+        />
         <Field data-invalid={Boolean(errors.amount)}>
           <FieldLabel htmlFor="safe-pay-amount">{t('transactions.amount')}</FieldLabel>
           <Controller
@@ -130,7 +171,7 @@ function SafePayForm({ safePay, onDone }: { safePay: SafePay | null; onDone: () 
           )}
         </Field>
         <Field data-invalid={Boolean(errors.account_id)}>
-          <FieldLabel htmlFor="safe-pay-account">{t('transactions.account')}</FieldLabel>
+          <FieldLabel htmlFor="safe-pay-account">{isTransfer ? t('transactions.fromAccount') : t('transactions.account')}</FieldLabel>
           <Controller
             control={form.control}
             name="account_id"
@@ -146,24 +187,44 @@ function SafePayForm({ safePay, onDone }: { safePay: SafePay | null; onDone: () 
           />
           <FormFieldError error={errors.account_id} />
         </Field>
-        <Field data-invalid={Boolean(errors.category_id)}>
-          <FieldLabel htmlFor="safe-pay-category">{t('transactions.category')}</FieldLabel>
-          <Controller
-            control={form.control}
-            name="category_id"
-            render={({ field }) => (
-              <CategorySelect
-                id="safe-pay-category"
-                type="expense"
-                value={field.value}
-                onChange={field.onChange}
-                invalid={Boolean(errors.category_id)}
-                keepIds={[safePay?.category_id]}
-              />
-            )}
-          />
-          <FormFieldError error={errors.category_id} />
-        </Field>
+        {isTransfer ? (
+          <Field data-invalid={Boolean(errors.to_account_id)}>
+            <FieldLabel htmlFor="safe-pay-to-account">{t('transactions.toAccount')}</FieldLabel>
+            <Controller
+              control={form.control}
+              name="to_account_id"
+              render={({ field }) => (
+                <AccountSelect
+                  id="safe-pay-to-account"
+                  value={field.value}
+                  onChange={field.onChange}
+                  invalid={Boolean(errors.to_account_id)}
+                  keepIds={[safePay?.to_account_id]}
+                />
+              )}
+            />
+            <FormFieldError error={errors.to_account_id} />
+          </Field>
+        ) : (
+          <Field data-invalid={Boolean(errors.category_id)}>
+            <FieldLabel htmlFor="safe-pay-category">{t('transactions.category')}</FieldLabel>
+            <Controller
+              control={form.control}
+              name="category_id"
+              render={({ field }) => (
+                <CategorySelect
+                  id="safe-pay-category"
+                  type="expense"
+                  value={field.value}
+                  onChange={field.onChange}
+                  invalid={Boolean(errors.category_id)}
+                  keepIds={[safePay?.category_id]}
+                />
+              )}
+            />
+            <FormFieldError error={errors.category_id} />
+          </Field>
+        )}
         <div className="grid gap-3 sm:grid-cols-2">
           <Field>
             <FieldLabel htmlFor="safe-pay-due">
