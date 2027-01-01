@@ -256,6 +256,9 @@ Ringkasan dalam satu layar:
 - **Grafik gajian ke gajian**: batang merah adalah belanja tiap hari yang lewat, batang pucat adalah
   jatah per hari yang tersisa, dan koin emas menandai Safe-Pay yang jatuh tempo. Klik hari yang sudah
   lewat untuk membuka transaksinya.
+- **Nabung**: jumlah yang sudah ditransfer ke akun tabungan di Cycle ini, dikurangi yang ditarik lagi.
+  Kalau belum ada, muncul pengingat *Kamu belum nabung di Cycle ini*. Cadangan di Safe-Pay ditampilkan
+  terpisah karena belum benar-benar ditabung.
 - **Hari ini**: pemasukan, pengeluaran, dan transaksi hari ini.
 - **Cycle ini**: pemasukan dan pengeluaran Cycle berjalan, hari ke berapa, hitung mundur ke Cycle
   berikutnya, dan selisihnya.
