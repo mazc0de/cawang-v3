@@ -136,7 +136,7 @@ Pengaturan default di `main.tsx`:
 
 - Rupiah selalu bilangan bulat (`bigint` di database).
 - Ditampilkan oleh komponen `Money`: "Rp" lebih kecil, digit tabular, dan warna semantik (income hijau,
-  expense merah, transfer biru, locked amber).
+  expense merah, transfer biru, locked amber). Ikon Transfer berlatar biru penuh, kategori berlatar pucat.
 - Input lewat `AmountInput`, yang memakai `parseAmountInput`:
   - angka biasa: semua titik dianggap pemisah ribuan;
   - ekspresi: dihitung oleh `evaluateAmount`;

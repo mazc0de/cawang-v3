@@ -3,11 +3,11 @@ import { CategoryTile } from '@/features/categories/category-tile'
 import type { TransactionType } from '@/lib/database'
 import type { Lookups } from './lookups'
 
-/** The Category tile of a record, or the neutral Transfer tile. */
+/** The Category tile of a record, or the Transfer tile: solid blue, so it never reads as a pale blue Category. */
 export function RecordTile({ type, categoryId, lookups }: { type: TransactionType; categoryId: string | null; lookups: Lookups }) {
   if (type === 'transfer') {
     return (
-      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-transfer-soft text-transfer">
+      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-transfer text-background">
         <ArrowLeftRight className="size-[45%]" strokeWidth={1.75} />
       </span>
     )
