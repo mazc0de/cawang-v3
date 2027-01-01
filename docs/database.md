@@ -74,7 +74,9 @@ Satu baris per user, dibuat otomatis oleh trigger `on_auth_user_created`.
 
 | Kolom | Keterangan |
 | --- | --- |
-| `account_id`, `category_id` | kategori harus expense |
+| `account_id` | akun yang dananya dikunci |
+| `category_id` | kategori expense; null bila untuk transfer |
+| `to_account_id` | akun tujuan bila untuk transfer; tepat salah satu dari `category_id` / `to_account_id` terisi, dan ≠ `account_id` |
 | `amount` | nominal yang dikunci |
 | `note`, `due_date` | opsional |
 | `status` | `pending` / `settled` / `cancelled` |

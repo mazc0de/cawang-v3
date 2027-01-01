@@ -38,7 +38,7 @@ Istilah ini dipakai apa adanya di aplikasi, kode, dan dokumen. Definisi lengkap 
 | **Account** (Akun) | Tempat uang berada: rekening bank, e-wallet, tunai, atau lainnya |
 | **Transaction** | Uang yang sudah berpindah: Income (Pemasukan), Expense (Pengeluaran), atau Transfer |
 | **Category** | Label Income atau Expense, punya ikon dan warna |
-| **Safe-Pay** | Pengeluaran yang belum dibayar tapi dananya sudah dikunci |
+| **Safe-Pay** | Pengeluaran atau Transfer yang belum terjadi tapi dananya sudah dikunci |
 | **Locked Funds** (Dana Terkunci) | Jumlah semua Safe-Pay yang masih pending |
 | **Available Balance** (Saldo Tersedia) | Saldo dikurangi Dana Terkunci; jumlah keseluruhannya tidak termasuk akun tabungan |
 | **Recurring Template / Occurrence** | Aturan transaksi bulanan / satu jatuh temponya |

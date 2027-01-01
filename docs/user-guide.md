@@ -34,6 +34,8 @@ Settings.
 - **Lupa kata sandi**: di halaman Masuk, klik *Lupa kata sandi?*, masukkan email, lalu buka tautan di
   email untuk membuat kata sandi baru.
 
+Selama masih masuk, membuka alamat utama Cawang langsung menampilkan Dasbor.
+
 Bahasa awal mengikuti bahasa browser dan bisa diganti kapan saja lewat tombol bahasa di pojok kanan
 atas.
 
@@ -180,18 +182,25 @@ gaji +8jt #gaji @bca 25/11
 
 ## 7. Safe-Pay
 
-Safe-Pay mengunci uang untuk tagihan yang belum dibayar (kos, tiket, cicilan). Uangnya tetap di akun,
+Safe-Pay mengunci uang untuk tagihan yang belum dibayar (kos, tiket, cicilan) atau untuk
+tabungan yang belum dipindahkan. Uangnya tetap di akun,
 tapi **tidak dihitung di Saldo Tersedia** dan **belum menjadi transaksi**.
 
 - **Membuat**: lewat menu **Safe-Pay → Tambah Safe-Pay**, atau centang *Safe-Pay* di form transaksi.
-  Isi nominal, akun, kategori pengeluaran, Due Date (opsional), dan catatan. Nominal tidak boleh
+  Pilih **Pengeluaran** (isi kategori) atau **Transfer** (isi akun tujuan), lalu nominal, akun, Due Date
+  (opsional), dan catatan. Nominal tidak boleh
   melebihi Saldo Tersedia akun itu.
 - **Halaman Safe-Pay**: total Dana Terkunci dan tab **Pending / Selesai / Batal**. Safe-Pay yang lewat
   Due Date ditandai merah.
 - **Settle**: saat tagihan dibayar, klik **Settle**. Nominal dan tanggal bayar boleh disesuaikan;
-  selisihnya kembali ke Saldo Tersedia. Hasilnya menjadi transaksi Pengeluaran.
+  selisihnya kembali ke Saldo Tersedia. Hasilnya menjadi transaksi Pengeluaran, atau
+  Transfer bila Safe-Pay-nya punya akun tujuan.
 - **Ubah**: nominal, akun, kategori, catatan, dan Due Date selama masih Pending.
 - **Batalkan**: tidak mencatat transaksi; dana kembali ke Saldo Tersedia.
+
+**Cadangan nabung**: mau menabung tapi berjaga-jaga uangnya terpakai? Buat Safe-Pay **Transfer** ke akun
+tabungan. Saat jadi ditabung, klik **Settle**; kurangi nominalnya kalau sebagian sudah terpakai. Kalau
+terpakai semua, klik **Batalkan**.
 
 ## 8. Transaksi berulang
 
