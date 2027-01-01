@@ -43,6 +43,7 @@ Satu baris per user, dibuat otomatis oleh trigger `on_auth_user_created`.
 | `name` | 1–60 karakter |
 | `type` | `bank` / `cash` / `ewallet` / `other` |
 | `initial_balance` | bigint, boleh minus |
+| `is_savings` | akun tabungan, default `false`; dikecualikan dari jumlah Saldo Tersedia di aplikasi (`src/lib/balances.ts`), bukan di view |
 | `archived_at` | null = aktif |
 
 ### `categories`

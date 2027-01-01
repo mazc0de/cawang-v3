@@ -40,7 +40,7 @@ Istilah ini dipakai apa adanya di aplikasi, kode, dan dokumen. Definisi lengkap 
 | **Category** | Label Income atau Expense, punya ikon dan warna |
 | **Safe-Pay** | Pengeluaran yang belum dibayar tapi dananya sudah dikunci |
 | **Locked Funds** (Dana Terkunci) | Jumlah semua Safe-Pay yang masih pending |
-| **Available Balance** (Saldo Tersedia) | Saldo dikurangi Dana Terkunci |
+| **Available Balance** (Saldo Tersedia) | Saldo dikurangi Dana Terkunci; jumlah keseluruhannya tidak termasuk akun tabungan |
 | **Recurring Template / Occurrence** | Aturan transaksi bulanan / satu jatuh temponya |
 | **Cycle** | Periode dari tanggal gajian sampai sehari sebelum gajian berikutnya |
 | **Budget** | Batas pengeluaran satu kategori per Cycle |

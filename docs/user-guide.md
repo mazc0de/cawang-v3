@@ -64,17 +64,22 @@ Klik **Selesai** untuk masuk ke Dasbor.
 
 Menu **Akun** menampilkan:
 
-- **Ringkasan**: Total Saldo, Saldo Tersedia, dan Dana Terkunci dari semua akun aktif.
+- **Ringkasan**: Total Saldo, Saldo Tersedia, dan Dana Terkunci dari semua akun aktif, plus Tabungan
+  bila ada akun tabungan.
 - **Kartu per akun**: Saldo Akun, Saldo Tersedia, dan Dana Terkunci (bila ada Safe-Pay).
 
 Aksi lewat menu titik tiga di kartu:
 
 | Aksi | Aturan |
 | --- | --- |
-| **Ubah** | Nama, tipe, dan Saldo Awal. Mengubah Saldo Awal menggeser semua saldo akun itu dengan selisih yang sama. |
+| **Ubah** | Nama, tipe, Saldo Awal, dan penanda akun tabungan. Mengubah Saldo Awal menggeser semua saldo akun itu dengan selisih yang sama. |
 | **Arsipkan** | Hanya bila saldo akun **0** dan tidak ada Safe-Pay pending. Kalau masih ada saldo, transfer dulu ke akun lain. Akun terarsip tidak muncul di pilihan transaksi baru, tapi riwayatnya tetap. |
 | **Hapus** | Hanya untuk akun yang belum pernah punya transaksi. |
 | **Pulihkan** | Akun terarsip bisa dipulihkan dari bagian *Diarsipkan*. |
+
+**Akun tabungan**: centang *Akun tabungan* saat menambah atau mengubah akun. Saldonya tetap masuk Total
+Saldo, tapi tidak dihitung di Saldo Tersedia dan Maks per hari. Dana yang dikunci Safe-Pay di akun itu
+tetap tampil sebagai Dana Terkunci.
 
 Saldo boleh minus; kartunya akan menampilkan peringatan *Saldo di bawah nol*.
 
@@ -235,7 +240,7 @@ Budget adalah batas pengeluaran per kategori yang **berlaku di setiap Cycle** (d
 Ringkasan dalam satu layar:
 
 - **Total Saldo, Saldo Tersedia, Dana Terkunci**: tombol mata di sebelah *Saldo Tersedia*
-  menyembunyikan ketiganya.
+  menyembunyikan ketiganya. **Tabungan** ikut tampil bila ada akun tabungan.
 - **Maks per hari**: di bawah Saldo Tersedia, yaitu Saldo Tersedia dibagi sisa hari Cycle (hari ini
   ikut dihitung), dibulatkan ke bawah. Ini batas belanja harian supaya saldo cukup sampai gajian.
   Bila Saldo Tersedia nol atau minus, angkanya Rp 0.
@@ -312,6 +317,10 @@ Versi aplikasi tertera di bagian paling bawah halaman Pengaturan.
 **Kenapa Transfer tidak dihitung di pemasukan/pengeluaran?**
 Transfer hanya memindahkan uang antar akunmu sendiri, jadi total uangmu tidak berubah. Biaya admin
 transfer tetap dihitung sebagai pengeluaran.
+
+**Apakah nabung termasuk pengeluaran?**
+Tidak. Catat sebagai Transfer ke akun yang ditandai *Akun tabungan*. Total Saldo tidak berubah, tapi
+Saldo Tersedia dan Maks per hari berkurang.
 
 **Apa beda Saldo Akun dan Saldo Tersedia?**
 Saldo Akun adalah uang yang benar-benar ada di akun. Saldo Tersedia adalah Saldo Akun dikurangi dana
